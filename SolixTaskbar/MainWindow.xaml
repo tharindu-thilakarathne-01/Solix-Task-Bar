@@ -235,6 +235,87 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
+                <!-- Dynamically Shown Unpinned Running Apps (appear while open, disappear when closed) -->
+                <ItemsControl ItemsSource="{Binding UnpinnedRunningApps}"
+                              VerticalAlignment="Center"
+                              Visibility="{Binding HasUnpinnedRunningApps, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.ToggleRunningWindowCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}"
+                                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="{Binding Title}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    Margin="3,0"
+                                    Padding="0"
+                                    RenderTransformOrigin="0.5,1.0"
+                                    MouseEnter="DockItem_MouseEnter"
+                                    MouseLeave="DockItem_MouseLeave">
+                                <Button.ContextMenu>
+                                    <ContextMenu Style="{StaticResource SolixContextMenu}">
+                                        <MenuItem Header="Show / Minimize" Style="{StaticResource SolixMenuItem}"
+                                                  Command="{Binding PlacementTarget.Tag.ToggleRunningWindowCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                        <MenuItem Header="Pin to Taskbar" Style="{StaticResource SolixMenuItem}"
+                                                  Command="{Binding PlacementTarget.Tag.PinRunningWindowCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                        <Separator Style="{StaticResource SolixMenuSeparator}" />
+                                        <MenuItem Header="Close Window" Style="{StaticResource SolixMenuItem}"
+                                                  Command="{Binding PlacementTarget.Tag.CloseRunningWindowCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <Button.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                                        <TranslateTransform Y="0" />
+                                    </TransformGroup>
+                                </Button.RenderTransform>
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Grid>
+                                            <Border x:Name="itemBg"
+                                                    Width="{Binding DataContext.DockItemSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    Height="{Binding DataContext.DockItemSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CornerRadius="10"
+                                                    Background="#303B82F6"
+                                                    BorderBrush="#6660A5FA"
+                                                    BorderThickness="1"
+                                                    Margin="0,-4,0,4">
+                                                <Image Source="{Binding IconSource}"
+                                                       Width="{Binding DataContext.DockIconImageSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       Height="{Binding DataContext.DockIconImageSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                            </Border>
+                                            <Border Width="14" Height="3"
+                                                    CornerRadius="1.5"
+                                                    Background="{StaticResource SolixAccentBrush}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    Margin="0,0,0,-5" />
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="itemBg" Property="Background" Value="#3A4B82F6" />
+                                                <Setter TargetName="itemBg" Property="BorderBrush" Value="#8860A5FA" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
                 <Border Width="1" Height="28" Background="{StaticResource SolixBorderBrush}" Margin="10,0,8,0" />
 
                 <!-- System Status Icons: Background Apps (^), Wi-Fi / Ethernet, Sound, Battery (laptops), Notifications -->

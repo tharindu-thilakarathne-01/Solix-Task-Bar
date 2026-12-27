@@ -38,8 +38,10 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<TaskbarAppItem> PinnedApps { get; } = [];
     public ObservableCollection<RunningWindowItem> MinimizedApps { get; } = [];
+    public ObservableCollection<RunningWindowItem> UnpinnedRunningApps { get; } = [];
 
     public bool HasMinimizedApps => MinimizedApps.Count > 0;
+    public bool HasUnpinnedRunningApps => UnpinnedRunningApps.Count > 0;
 
     public string TimeText
     {
@@ -131,6 +133,9 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
     public RelayCommand CloseAppCommand { get; }
     public AsyncRelayCommand UnpinAppCommand { get; }
     public RelayCommand RestoreWindowCommand { get; }
+    public RelayCommand ToggleRunningWindowCommand { get; }
+    public RelayCommand CloseRunningWindowCommand { get; }
+    public AsyncRelayCommand PinRunningWindowCommand { get; }
     public RelayCommand OpenAvailableNetworksCommand { get; }
     public RelayCommand OpenNetworkCommand { get; }
     public RelayCommand ToggleMuteCommand { get; }
@@ -177,6 +182,24 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
                 RefreshMinimizedApps();
             }
         });
+        ToggleRunningWindowCommand = new RelayCommand(param =>
+        {
+            if (param is RunningWindowItem win)
+            {
+                _windowManagerService.ToggleMinimizeOrFocusWindow(win.Handle);
+                RefreshMinimizedApps();
+            }
+        });
+        CloseRunningWindowCommand = new RelayCommand(param =>
+        {
+            if (param is RunningWindowItem win)
+            {
+                _windowManagerService.CloseWindow(win.Handle);
+                UnpinnedRunningApps.Remove(win);
+                OnPropertyChanged(nameof(HasUnpinnedRunningApps));
+            }
+        });
+        PinRunningWindowCommand = new AsyncRelayCommand(PinRunningWindowAsync);
         OpenAvailableNetworksCommand = new RelayCommand(() => _systemTrayService.OpenAvailableNetworks());
         OpenNetworkCommand = new RelayCommand(() => _systemTrayService.OpenNetworkSettings());
         ToggleMuteCommand = new RelayCommand(() =>
@@ -297,6 +320,55 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
             pinned.IsRunning = match;
         }
 
+        // Track currently open apps that are NOT pinned so they appear dynamically on the dock
+        // and disappear automatically when closed.
+        var unpinnedList = new List<RunningWindowItem>();
+        var seenUnpinned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var win in allOpen)
+        {
+            var isPinned = PinnedApps.Any(p =>
+                (!string.IsNullOrWhiteSpace(win.ExecutablePath)
+                    && win.ExecutablePath.Equals(p.ExecutablePath, StringComparison.OrdinalIgnoreCase))
+                || (!string.IsNullOrWhiteSpace(p.DisplayName)
+                    && win.Title.Contains(p.DisplayName, StringComparison.OrdinalIgnoreCase)));
+
+            if (isPinned)
+            {
+                continue;
+            }
+
+            var dedupKey = !string.IsNullOrWhiteSpace(win.ExecutablePath)
+                ? win.ExecutablePath
+                : win.Handle.ToString();
+            if (seenUnpinned.Add(dedupKey))
+            {
+                unpinnedList.Add(win);
+            }
+        }
+
+        var unpinnedChanged = unpinnedList.Count != UnpinnedRunningApps.Count;
+        if (!unpinnedChanged)
+        {
+            for (var i = 0; i < unpinnedList.Count; i++)
+            {
+                if (unpinnedList[i].Handle != UnpinnedRunningApps[i].Handle)
+                {
+                    unpinnedChanged = true;
+                    break;
+                }
+            }
+        }
+
+        if (unpinnedChanged)
+        {
+            UnpinnedRunningApps.Clear();
+            foreach (var u in unpinnedList)
+            {
+                UnpinnedRunningApps.Add(u);
+            }
+            OnPropertyChanged(nameof(HasUnpinnedRunningApps));
+        }
+
         var items = allOpen.Where(w => w.IsMinimized).ToList();
 
         // Skip rebuilding if window handles haven't changed (prevents unnecessary UI allocations).
@@ -377,6 +449,36 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
         {
             MessageBox.Show(error, AppConstants.AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+    }
+
+    private async Task PinRunningWindowAsync(object? parameter)
+    {
+        if (parameter is not RunningWindowItem win
+            || string.IsNullOrWhiteSpace(win.ExecutablePath)
+            || !System.IO.File.Exists(win.ExecutablePath))
+        {
+            return;
+        }
+
+        var exists = _settingsService.Current.PinnedApps
+            .Any(a => a.ExecutablePath.Equals(win.ExecutablePath, StringComparison.OrdinalIgnoreCase));
+        if (exists)
+        {
+            return;
+        }
+
+        var name = System.IO.Path.GetFileNameWithoutExtension(win.ExecutablePath);
+        _settingsService.Current.PinnedApps.Add(new TaskbarAppItem
+        {
+            DisplayName = name,
+            ExecutablePath = win.ExecutablePath,
+            WorkingDirectory = System.IO.Path.GetDirectoryName(win.ExecutablePath) ?? string.Empty,
+            AppType = TaskbarAppType.Executable,
+            IsPinned = true,
+            SortOrder = _settingsService.Current.PinnedApps.Count
+        });
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        RefreshMinimizedApps();
     }
 
     private async Task ToggleHideWindowsTaskbarAsync()

@@ -512,6 +512,9 @@
                                             </Grid>
 
                                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                                <Button Content="GitHub" Style="{StaticResource SolixPrimaryButton}"
+                                                        Margin="0,0,8,0" Command="{Binding OpenGitHubCommand}"
+                                                        ToolTip="https://github.com/tharindu-thilakarathne-01" />
                                                 <Button Content="Open Data Folder" Style="{StaticResource SolixSecondaryButton}"
                                                         Margin="0,0,8,0" Command="{Binding OpenDataFolderCommand}" />
                                                 <Button Content="Open Logs Folder" Style="{StaticResource SolixSecondaryButton}"

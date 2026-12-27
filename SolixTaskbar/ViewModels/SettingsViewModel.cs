@@ -153,6 +153,7 @@ public sealed class SettingsViewModel : ObservableObject
     public RelayCommand DownloadUpdateCommand { get; }
     public RelayCommand OpenDataFolderCommand { get; }
     public RelayCommand OpenLogsFolderCommand { get; }
+    public RelayCommand OpenGitHubCommand { get; }
 
     public SettingsViewModel(
         ISettingsService settingsService,
@@ -211,6 +212,7 @@ public sealed class SettingsViewModel : ObservableObject
         });
         OpenDataFolderCommand = new RelayCommand(() => OpenFolderSafe(AppConstants.DataDirectory));
         OpenLogsFolderCommand = new RelayCommand(() => OpenFolderSafe(AppConstants.LogsDirectory));
+        OpenGitHubCommand = new RelayCommand(() => UpdateService.OpenDownloadUrl(AppConstants.DeveloperGitHubUrl));
 
         RebuildVisibleApps();
         RefreshPerformance();
