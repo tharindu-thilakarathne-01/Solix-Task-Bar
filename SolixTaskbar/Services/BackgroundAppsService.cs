@@ -77,14 +77,21 @@ public sealed class BackgroundAppsService
                     }
 
                     var name = proc.ProcessName;
-                    if (ExcludedProcessNames.Contains(name))
-                    {
-                        continue;
-                    }
+                    var isKnownTrayApp = name.Equals("Discord", StringComparison.OrdinalIgnoreCase)
+                        || name.Equals("NetMod", StringComparison.OrdinalIgnoreCase)
+                        || name.Contains("Solix", StringComparison.OrdinalIgnoreCase);
 
-                    if (ExcludedSubstrings.Any(s => name.Contains(s, StringComparison.OrdinalIgnoreCase)))
+                    if (!isKnownTrayApp)
                     {
-                        continue;
+                        if (ExcludedProcessNames.Contains(name))
+                        {
+                            continue;
+                        }
+
+                        if (ExcludedSubstrings.Any(s => name.Contains(s, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            continue;
+                        }
                     }
 
                     var path = TryGetProcessPathSafe(proc);

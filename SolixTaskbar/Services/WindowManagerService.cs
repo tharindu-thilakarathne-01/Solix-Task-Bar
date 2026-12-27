@@ -73,6 +73,15 @@ public sealed class WindowManagerService : IWindowManagerService
                 return true;
             }
 
+            // Skip invisible/zero-size helper windows (common with Electron apps like Discord in tray)
+            if (GetWindowRect(hWnd, out var rect) && !isMinimized)
+            {
+                if ((rect.Right - rect.Left) <= 2 || (rect.Bottom - rect.Top) <= 2)
+                {
+                    return true;
+                }
+            }
+
             var length = GetWindowTextLength(hWnd);
             if (length == 0)
             {
@@ -259,6 +268,18 @@ public sealed class WindowManagerService : IWindowManagerService
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr FindWindowEx(IntPtr hwndParent, IntPtr hwndChildAfter, string? lpszClass, string? lpszWindow);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out int pvAttribute, int cbAttribute);
