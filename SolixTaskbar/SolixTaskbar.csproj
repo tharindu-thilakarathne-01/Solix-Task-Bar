@@ -11,6 +11,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>SolixTaskbar</RootNamespace>
     <AssemblyName>SolixTaskbar</AssemblyName>
+    <ApplicationIcon>Resources\Icons\solix.ico</ApplicationIcon>
     <Version>0.1.0</Version>
     <Company>Solix</Company>
     <Product>Solix Taskbar</Product>
@@ -31,6 +32,11 @@
   <ItemGroup>
     <!-- Minimal dependency: only Microsoft DI container -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Icons\solix.ico" />
+    <Resource Include="Resources\Icons\solix-logo.png" />
   </ItemGroup>
 
   <ItemGroup>

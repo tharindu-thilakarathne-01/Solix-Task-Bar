@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Solix Taskbar"
+        Icon="/Resources/Icons/solix.ico"
         Width="980"
         Height="640"
         MinWidth="820"
@@ -46,10 +47,8 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Border Width="16" Height="16" CornerRadius="4" Background="{StaticResource SolixAccentBrush}" Margin="0,0,8,0">
-                        <Path Data="M3,11 L13,11 L13,12.5 L3,12.5 Z M4,4 L6.5,4 L6.5,9 L4,9 Z M8,4 L12,4 L12,9 L8,9 Z"
-                              Fill="White" Stretch="Uniform" Margin="2.5" />
-                    </Border>
+                    <Image Source="/Resources/Icons/solix-logo.png" Width="18" Height="18"
+                           RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,8,0" />
                     <TextBlock Text="Solix Taskbar" FontSize="12" Foreground="{StaticResource SolixTextSecondaryBrush}" VerticalAlignment="Center" />
                 </StackPanel>
 
@@ -81,10 +80,8 @@
                     <DockPanel>
                         <!-- Brand Header -->
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,18,16,20">
-                            <Border Width="42" Height="42" CornerRadius="11" Background="#FF1C2438" BorderBrush="#334B82F6" BorderThickness="1">
-                                <Path Data="M3,14 L19,14 L19,16.5 L3,16.5 Z M4,5 L8,5 L8,11.5 L4,11.5 Z M10,5 L14,5 L14,11.5 L10,11.5 Z M16,5 L18,5 L18,11.5 L16,11.5 Z"
-                                      Fill="#FF60A5FA" Stretch="Uniform" Margin="9" />
-                            </Border>
+                            <Image Source="/Resources/Icons/solix-logo.png" Width="42" Height="42"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
                             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Solix Taskbar" FontSize="15.5" FontWeight="SemiBold" Foreground="{StaticResource SolixTextPrimaryBrush}" />
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
@@ -447,11 +444,8 @@
                                     <!-- Hero Card -->
                                     <Border Style="{StaticResource SolixCardBorder}">
                                         <StackPanel Orientation="Horizontal">
-                                            <Border Width="54" Height="54" CornerRadius="14" Background="#FF1C2438"
-                                                    BorderBrush="#444B82F6" BorderThickness="1" Margin="0,0,16,0">
-                                                <Path Data="M3,14 L19,14 L19,16.5 L3,16.5 Z M4,5 L8,5 L8,11.5 L4,11.5 Z M10,5 L14,5 L14,11.5 L10,11.5 Z M16,5 L18,5 L18,11.5 L16,11.5 Z"
-                                                      Fill="#FF60A5FA" Stretch="Uniform" Margin="12" />
-                                            </Border>
+                                            <Image Source="/Resources/Icons/solix-logo.png" Width="56" Height="56"
+                                                   RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,16,0" />
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding AboutAppName}" FontSize="20" FontWeight="Bold" />
                                                 <TextBlock Text="{Binding AppVersionText}" FontSize="12.5" Foreground="#FF60A5FA" FontWeight="SemiBold" Margin="0,2,0,4" />

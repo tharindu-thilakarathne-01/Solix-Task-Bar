@@ -24,6 +24,7 @@ OutputBaseFilename=SolixTaskbar-Setup-{#MyAppVersion}-x64
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\SolixTaskbar\Resources\Icons\solix.ico
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 CloseApplications=yes
