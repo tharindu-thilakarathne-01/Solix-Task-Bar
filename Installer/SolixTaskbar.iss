@@ -53,6 +53,9 @@ Type: filesandordirs; Name: "{app}"
 function FindWindow(lpClassName: string; lpWindowName: string): HWND;
   external 'FindWindowW@user32.dll stdcall';
 
+function FindWindowEx(hwndParent: HWND; hwndChildAfter: HWND; lpszClass: string; lpszWindow: string): HWND;
+  external 'FindWindowExW@user32.dll stdcall';
+
 function ShowWindow(hWnd: HWND; nCmdShow: Integer): BOOL;
   external 'ShowWindow@user32.dll stdcall';
 
@@ -63,6 +66,37 @@ begin
   hwnd := FindWindow('Shell_TrayWnd', '');
   if hwnd <> 0 then
     ShowWindow(hwnd, SW_SHOW);
+
+  // Also restore any secondary monitor taskbars
+  hwnd := FindWindowEx(0, 0, 'Shell_SecondaryTrayWnd', '');
+  while hwnd <> 0 do
+  begin
+    ShowWindow(hwnd, SW_SHOW);
+    hwnd := FindWindowEx(0, hwnd, 'Shell_SecondaryTrayWnd', '');
+  end;
+end;
+
+procedure StopRunningSolixTaskbar();
+var
+  ResultCode: Integer;
+begin
+  // Force-close any running instance so file locks cannot block install/uninstall.
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM {#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(400);
+end;
+
+function InitializeSetup(): Boolean;
+begin
+  StopRunningSolixTaskbar();
+  RestoreNativeTaskbar();
+  Result := True;
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  StopRunningSolixTaskbar();
+  RestoreNativeTaskbar();
+  Result := True;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -71,12 +105,16 @@ var
 begin
   if CurUninstallStep = usUninstall then
   begin
-    // Safety: always ensure the original Windows 10 taskbar is visible during uninstall.
+    StopRunningSolixTaskbar();
     RestoreNativeTaskbar();
   end;
 
   if CurUninstallStep = usPostUninstall then
   begin
+    // Ensure installation folder is completely removed even if unlocked late.
+    if DirExists(ExpandConstant('{app}')) then
+      DelTree(ExpandConstant('{app}'), True, True, True);
+
     DataDir := ExpandConstant('{localappdata}\SolixTaskbar');
     if DirExists(DataDir) then
     begin
@@ -85,6 +123,8 @@ begin
         DelTree(DataDir, True, True, True);
       end;
     end;
+
+    RestoreNativeTaskbar();
   end;
 end;
 

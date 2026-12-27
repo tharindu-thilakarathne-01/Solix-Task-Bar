@@ -16,6 +16,10 @@ public sealed class WindowManagerService : IWindowManagerService
     private readonly IIconCacheService _iconCacheService;
     private readonly ILoggerService _logger;
     private readonly int _currentProcessId = Environment.ProcessId;
+    private WinEventDelegate? _winEventDelegate;
+    private IntPtr _hookForeground;
+    private IntPtr _hookMinimize;
+    private IntPtr _hookObjectLifecycle;
 
     public event EventHandler? WindowsChanged;
 
@@ -29,13 +33,46 @@ public sealed class WindowManagerService : IWindowManagerService
 
     public void StartTracking()
     {
+        if (IsTracking)
+        {
+            return;
+        }
+
         IsTracking = true;
+        // Keep delegate rooted to prevent GC collection while Win32 holds the callback pointer.
+        _winEventDelegate = OnWinEvent;
+        var flags = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
+        _hookForeground = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _winEventDelegate, 0, 0, flags);
+        _hookMinimize = SetWinEventHook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND, IntPtr.Zero, _winEventDelegate, 0, 0, flags);
+        _hookObjectLifecycle = SetWinEventHook(EVENT_OBJECT_DESTROY, EVENT_OBJECT_HIDE, IntPtr.Zero, _winEventDelegate, 0, 0, flags);
+
+        _logger.Info(nameof(WindowManagerService), "Event-driven WinEvent hooks installed for instant taskbar updates.");
         WindowsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void StopTracking()
     {
+        if (!IsTracking)
+        {
+            return;
+        }
+
         IsTracking = false;
+        if (_hookForeground != IntPtr.Zero) { UnhookWinEvent(_hookForeground); _hookForeground = IntPtr.Zero; }
+        if (_hookMinimize != IntPtr.Zero) { UnhookWinEvent(_hookMinimize); _hookMinimize = IntPtr.Zero; }
+        if (_hookObjectLifecycle != IntPtr.Zero) { UnhookWinEvent(_hookObjectLifecycle); _hookObjectLifecycle = IntPtr.Zero; }
+        _winEventDelegate = null;
+    }
+
+    private void OnWinEvent(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
+    {
+        // Only react to top-level window events (OBJID_WINDOW == 0), ignoring child controls for minimal overhead.
+        if (hwnd == IntPtr.Zero || idObject != OBJID_WINDOW || idChild != 0)
+        {
+            return;
+        }
+
+        WindowsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public IReadOnlyList<RunningWindowItem> GetMinimizedOrRunningWindows(bool minimizedOnly = true)
@@ -213,6 +250,7 @@ public sealed class WindowManagerService : IWindowManagerService
     #region Win32 Interop
 
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+    private delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
 
     private const int GWL_EXSTYLE = -20;
     private const long WS_EX_TOOLWINDOW = 0x00000080L;
@@ -223,6 +261,20 @@ public sealed class WindowManagerService : IWindowManagerService
     private const int SW_MINIMIZE = 6;
     private const int SW_RESTORE = 9;
     private const uint WM_CLOSE = 0x0010;
+    private const int OBJID_WINDOW = 0;
+    private const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
+    private const uint EVENT_SYSTEM_MINIMIZESTART = 0x0016;
+    private const uint EVENT_SYSTEM_MINIMIZEEND = 0x0017;
+    private const uint EVENT_OBJECT_DESTROY = 0x8001;
+    private const uint EVENT_OBJECT_HIDE = 0x8003;
+    private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
+    private const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr hmodWinEventProc, WinEventDelegate lpfnWinEventProc, uint idProcess, uint idThread, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
 
     [DllImport("user32.dll")]
     private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);

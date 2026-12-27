@@ -24,6 +24,7 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
     private readonly IWindowManagerService _windowManagerService;
     private readonly ILoggerService _logger;
     private readonly DispatcherTimer _refreshTimer;
+    private readonly DispatcherTimer _windowEventDebounceTimer;
 
     private string _timeText = string.Empty;
     private string _dateText = string.Empty;
@@ -235,8 +236,23 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
             UpdateTimerInterval();
         });
 
+        // Debounced event-driven refresh (80ms) for instant open/close/minimize updates at minimal CPU cost.
+        _windowEventDebounceTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromMilliseconds(80)
+        };
+        _windowEventDebounceTimer.Tick += (_, _) =>
+        {
+            _windowEventDebounceTimer.Stop();
+            RefreshMinimizedApps();
+        };
+
         _systemTrayService.StatusChanged += (_, _) => RunOnUiThread(RefreshSystemStatus);
-        _windowManagerService.WindowsChanged += (_, _) => RunOnUiThread(RefreshMinimizedApps);
+        _windowManagerService.WindowsChanged += (_, _) => RunOnUiThread(() =>
+        {
+            _windowEventDebounceTimer.Stop();
+            _windowEventDebounceTimer.Start();
+        });
 
         _systemTrayService.Initialize();
         _windowManagerService.StartTracking();
@@ -614,6 +630,7 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _windowEventDebounceTimer.Stop();
         _refreshTimer.Stop();
         _systemTrayService.Shutdown();
         _windowManagerService.StopTracking();
