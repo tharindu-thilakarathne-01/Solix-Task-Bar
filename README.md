@@ -8,9 +8,9 @@
   A lightweight, modern custom floating taskbar, Start menu, and application manager for <strong>Windows 10 / 11 (x64)</strong> — built with <strong>.NET 10 LTS</strong>, <strong>WPF</strong>, <strong>MVVM</strong>, and native Windows APIs.
 </p>
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows)](https://github.com/tharindu-thilakarathne-01)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows)](https://github.com/tharindu-thilakarathne-01/Solix-Task-Bar)
 [![Framework](https://img.shields.io/badge/.NET-10%20LTS%20(WPF)-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![Version](https://img.shields.io/badge/Release-v0.1.0-22C55E?style=flat-square)](https://github.com/tharindu-thilakarathne-01)
+[![Version](https://img.shields.io/badge/Release-v0.1.0-22C55E?style=flat-square)](https://github.com/tharindu-thilakarathne-01/Solix-Task-Bar/releases)
 
 ---
 
@@ -117,14 +117,13 @@ Output is written to `dist\`.
 
 ---
 
-## Connecting GitHub Auto-Updates
+## GitHub Auto-Updates
 
-1. Publish a GitHub Release tagged higher than `AppConstants.AppVersion` (e.g., `v0.2.0`).
-2. Attach `SolixTaskbar-Setup-0.2.0-x64.exe` as a release asset.
-3. Set `UpdateReleaseApiUrl` in `SolixTaskbar/Core/AppConstants.cs`:
-   ```csharp
-   public const string UpdateReleaseApiUrl = "https://api.github.com/repos/tharindu-thilakarathne-01/<repo-name>/releases/latest";
-   ```
+Solix Taskbar is pre-configured to check:
+```text
+https://api.github.com/repos/tharindu-thilakarathne-01/Solix-Task-Bar/releases/latest
+```
+Whenever a new release is published with a higher tag (e.g., `v0.2.0`), clicking **About → Check for Updates** automatically detects it and enables the **Download Update** button.
 
 ---
 
