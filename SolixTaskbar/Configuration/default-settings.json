@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "general": {
+    "startWithWindows": false,
+    "launchMinimized": false,
+    "isTaskbarVisible": true,
+    "hideWindowsTaskbar": false,
+    "language": "en-US"
+  },
+  "appearance": {
+    "theme": "Dark",
+    "transparency": 0.88,
+    "taskbarHeight": 52,
+    "iconSize": 32,
+    "cornerRadius": 14,
+    "position": "Bottom",
+    "animationIntensity": 0.6,
+    "monitorIndex": 0
+  },
+  "performance": {
+    "animationsEnabled": true,
+    "lowResourceMode": false,
+    "reduceBackgroundActivity": false,
+    "systemPollIntervalSeconds": 5,
+    "performanceSampleIntervalSeconds": 3,
+    "maxIconCacheEntries": 128
+  },
+  "pinnedApps": []
+}
+

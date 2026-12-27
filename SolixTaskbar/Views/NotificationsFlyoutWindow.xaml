@@ -1,0 +1,91 @@
+<Window x:Class="SolixTaskbar.Views.NotificationsFlyoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Notifications"
+        Width="340"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        FontFamily="{StaticResource SolixFontFamily}"
+        Deactivated="Window_Deactivated"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Border Margin="8"
+            CornerRadius="16"
+            Background="#F0111622"
+            BorderBrush="#33FFFFFF"
+            BorderThickness="1"
+            Padding="16,14">
+        <StackPanel>
+            <!-- Header -->
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right"
+                        Content="Action Center"
+                        ToolTip="Open native Windows 10 Action Center (Win + A)"
+                        Click="ActionCenter_Click"
+                        Style="{StaticResource SolixPrimaryButton}"
+                        Padding="11,5"
+                        FontSize="11.5" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Notifications" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource SolixTextPrimaryBrush}" />
+                    <TextBlock x:Name="DateHeaderText" Text="Today" FontSize="11.5"
+                               Foreground="{StaticResource SolixTextSecondaryBrush}" Margin="0,1,0,0" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Live System Summary Card -->
+            <Border Background="#FF161C2B"
+                    BorderBrush="{StaticResource SolixBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="13,11"
+                    Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="System Status" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SolixTextPrimaryBrush}" Margin="0,0,0,6" />
+                    <TextBlock x:Name="NetworkSummaryText" FontSize="12" Foreground="{StaticResource SolixTextSecondaryBrush}" Margin="0,1" />
+                    <TextBlock x:Name="VolumeSummaryText" FontSize="12" Foreground="{StaticResource SolixTextSecondaryBrush}" Margin="0,1" />
+                    <TextBlock x:Name="BatterySummaryText" FontSize="12" Foreground="{StaticResource SolixTextSecondaryBrush}" Margin="0,1" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
+            <!-- Note about native Windows 10 toast notifications -->
+            <Border Background="#FF161C2B"
+                    BorderBrush="{StaticResource SolixBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="13,11"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Windows Toast Notifications" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SolixTextPrimaryBrush}" />
+                    <TextBlock Text="Click 'Action Center' above to view all Windows app notifications safely without extra permissions."
+                               FontSize="11.5" Foreground="{StaticResource SolixTextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Quick Actions Grid -->
+            <UniformGrid Columns="2" Margin="0,0,0,8">
+                <Button Content="Focus Assist"
+                        Style="{StaticResource SolixSecondaryButton}"
+                        FontSize="11.5" Padding="8,7" Margin="0,0,4,6"
+                        Click="FocusAssist_Click" />
+                <Button Content="Notification Settings"
+                        Style="{StaticResource SolixSecondaryButton}"
+                        FontSize="11.5" Padding="8,7" Margin="4,0,0,6"
+                        Click="NotificationSettings_Click" />
+                <Button Content="Solix Control Center"
+                        Style="{StaticResource SolixSecondaryButton}"
+                        FontSize="11.5" Padding="8,7" Margin="0,0,4,0"
+                        Click="ControlCenter_Click" />
+                <Button Content="Windows Action Center"
+                        Style="{StaticResource SolixSecondaryButton}"
+                        FontSize="11.5" Padding="8,7" Margin="4,0,0,0"
+                        Click="ActionCenter_Click" />
+            </UniformGrid>
+        </StackPanel>
+    </Border>
+</Window>
+

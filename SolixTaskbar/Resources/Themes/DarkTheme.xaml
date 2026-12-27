@@ -1,0 +1,310 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Solix Viewer-Inspired Modern Dark Palette -->
+    <Color x:Key="SolixWindowBgColor">#FF0B0E17</Color>
+    <Color x:Key="SolixSidebarBgColor">#FF0F131E</Color>
+    <Color x:Key="SolixTitlebarBgColor">#FF0A0D14</Color>
+    <Color x:Key="SolixBackgroundColor">#E6111622</Color>
+    <Color x:Key="SolixSurfaceColor">#FF151925</Color>
+    <Color x:Key="SolixSurfaceHoverColor">#FF1C2232</Color>
+    <Color x:Key="SolixBorderColor">#FF242B3D</Color>
+    <Color x:Key="SolixActiveNavBgColor">#2E2F7CF6</Color>
+    <Color x:Key="SolixActiveNavBorderColor">#883B82F6</Color>
+    <Color x:Key="SolixTextPrimaryColor">#FFF4F6FA</Color>
+    <Color x:Key="SolixTextSecondaryColor">#FF8E99AD</Color>
+    <Color x:Key="SolixAccentColor">#FF2F7CF6</Color>
+    <Color x:Key="SolixAccentHoverColor">#FF438CFA</Color>
+    <Color x:Key="SolixOnlineColor">#FF22C55E</Color>
+    <Color x:Key="SolixWarningColor">#FFF59E0B</Color>
+    <Color x:Key="SolixDangerColor">#FFEF4444</Color>
+
+    <SolidColorBrush x:Key="SolixWindowBgBrush" Color="{StaticResource SolixWindowBgColor}" />
+    <SolidColorBrush x:Key="SolixSidebarBgBrush" Color="{StaticResource SolixSidebarBgColor}" />
+    <SolidColorBrush x:Key="SolixTitlebarBgBrush" Color="{StaticResource SolixTitlebarBgColor}" />
+    <SolidColorBrush x:Key="SolixBackgroundBrush" Color="{StaticResource SolixBackgroundColor}" />
+    <SolidColorBrush x:Key="SolixSurfaceBrush" Color="{StaticResource SolixSurfaceColor}" />
+    <SolidColorBrush x:Key="SolixSurfaceHoverBrush" Color="{StaticResource SolixSurfaceHoverColor}" />
+    <SolidColorBrush x:Key="SolixBorderBrush" Color="{StaticResource SolixBorderColor}" />
+    <SolidColorBrush x:Key="SolixActiveNavBgBrush" Color="{StaticResource SolixActiveNavBgColor}" />
+    <SolidColorBrush x:Key="SolixActiveNavBorderBrush" Color="{StaticResource SolixActiveNavBorderColor}" />
+    <SolidColorBrush x:Key="SolixTextPrimaryBrush" Color="{StaticResource SolixTextPrimaryColor}" />
+    <SolidColorBrush x:Key="SolixTextSecondaryBrush" Color="{StaticResource SolixTextSecondaryColor}" />
+    <SolidColorBrush x:Key="SolixAccentBrush" Color="{StaticResource SolixAccentColor}" />
+    <SolidColorBrush x:Key="SolixAccentHoverBrush" Color="{StaticResource SolixAccentHoverColor}" />
+    <SolidColorBrush x:Key="SolixOnlineBrush" Color="{StaticResource SolixOnlineColor}" />
+    <SolidColorBrush x:Key="SolixWarningBrush" Color="{StaticResource SolixWarningColor}" />
+    <SolidColorBrush x:Key="SolixDangerBrush" Color="{StaticResource SolixDangerColor}" />
+
+    <!-- Badge Icon Colors (matching Solix Viewer sidebar) -->
+    <SolidColorBrush x:Key="BadgeBlueBrush" Color="#FF2B82F6" />
+    <SolidColorBrush x:Key="BadgePurpleBrush" Color="#FF8B5CF6" />
+    <SolidColorBrush x:Key="BadgeCyanBrush" Color="#FF0EA5E9" />
+    <SolidColorBrush x:Key="BadgeGreenBrush" Color="#FF10B981" />
+    <SolidColorBrush x:Key="BadgeOrangeBrush" Color="#FFF97316" />
+    <SolidColorBrush x:Key="BadgeSlateBrush" Color="#FF4B5563" />
+
+    <!-- Typography -->
+    <FontFamily x:Key="SolixFontFamily">Segoe UI</FontFamily>
+
+    <!-- Primary Accent Button -->
+    <Style x:Key="SolixPrimaryButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource SolixAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontFamily" Value="{StaticResource SolixFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="8"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource SolixAccentHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="border" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Secondary Card Action Button -->
+    <Style x:Key="SolixSecondaryButton" TargetType="Button">
+        <Setter Property="Background" Value="#FF1B202E" />
+        <Setter Property="Foreground" Value="{StaticResource SolixTextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SolixBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{StaticResource SolixFontFamily}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource SolixSurfaceHoverBrush}" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="#FF3B4661" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="border" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Window Caption Button -->
+    <Style x:Key="SolixCaptionButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource SolixTextSecondaryBrush}" />
+        <Setter Property="Width" Value="42" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#22FFFFFF" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SolixCloseButton" TargetType="Button" BasedOn="{StaticResource SolixCaptionButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#FFE81123" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Sidebar Navigation Item -->
+    <Style x:Key="SolixNavRadioButton" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource SolixTextSecondaryBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource SolixFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Margin" Value="10,2" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="border"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#14FFFFFF" />
+                            <Setter Property="Foreground" Value="{StaticResource SolixTextPrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource SolixActiveNavBgBrush}" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource SolixActiveNavBorderBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource SolixTextPrimaryBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Card Container -->
+    <Style x:Key="SolixCardBorder" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SolixSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SolixBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+
+    <!-- Modern Dark Context Menu (Solix Style) -->
+    <Style x:Key="SolixContextMenu" TargetType="ContextMenu">
+        <Setter Property="Background" Value="#F2111622" />
+        <Setter Property="BorderBrush" Value="#3AFFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource SolixTextPrimaryBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource SolixFontFamily}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="4,5" />
+        <Setter Property="HasDropShadow" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="12"
+                            Padding="{TemplateBinding Padding}">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SolixMenuItem" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{StaticResource SolixTextPrimaryBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource SolixFontFamily}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="Margin" Value="2,1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="menuBg"
+                            Background="Transparent"
+                            CornerRadius="8"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter ContentSource="Header"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="menuBg" Property="Background" Value="#332F7CF6" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SolixMenuSeparator" TargetType="Separator">
+        <Setter Property="Margin" Value="10,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Background="#26FFFFFF" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Sleek Thin Dark ScrollBar -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="6" />
+        <Setter Property="MinWidth" Value="6" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="Transparent" Margin="2,4,0,4">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="#38FFFFFF" CornerRadius="3" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="6" />
+                <Setter Property="MinHeight" Value="6" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

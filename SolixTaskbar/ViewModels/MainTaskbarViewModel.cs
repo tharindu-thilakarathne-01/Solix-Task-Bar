@@ -1,0 +1,519 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using SolixTaskbar.Core;
+using SolixTaskbar.Models;
+using SolixTaskbar.Services;
+
+namespace SolixTaskbar.ViewModels;
+
+/// <summary>
+/// ViewModel for the floating Solix Taskbar dock window.
+/// Manages pinned apps, minimized windows, system status (Wi-Fi, sound, battery, notifications),
+/// and clock updates on a single lightweight low-frequency timer.
+/// </summary>
+public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
+{
+    private readonly ISettingsService _settingsService;
+    private readonly IIconCacheService _iconCacheService;
+    private readonly IAppLauncherService _appLauncherService;
+    private readonly ISystemTrayService _systemTrayService;
+    private readonly IWindowManagerService _windowManagerService;
+    private readonly ILoggerService _logger;
+    private readonly DispatcherTimer _refreshTimer;
+
+    private string _timeText = string.Empty;
+    private string _dateText = string.Empty;
+    private NetworkKind _networkKind = NetworkKind.Disconnected;
+    private string _networkTooltip = "Checking network...";
+    private int _volumePercent;
+    private bool _isMuted;
+    private string _volumeTooltip = "Sound";
+    private bool _hasBattery;
+    private string _batteryText = string.Empty;
+    private Action? _openSettingsAction;
+
+    public ObservableCollection<TaskbarAppItem> PinnedApps { get; } = [];
+    public ObservableCollection<RunningWindowItem> MinimizedApps { get; } = [];
+
+    public bool HasMinimizedApps => MinimizedApps.Count > 0;
+
+    public string TimeText
+    {
+        get => _timeText;
+        private set => SetProperty(ref _timeText, value);
+    }
+
+    public string DateText
+    {
+        get => _dateText;
+        private set => SetProperty(ref _dateText, value);
+    }
+
+    public bool IsWifiConnected => _networkKind == NetworkKind.Wifi;
+    public bool IsEthernetConnected => _networkKind == NetworkKind.Ethernet;
+    public bool IsDisconnected => _networkKind == NetworkKind.Disconnected;
+
+    public string NetworkTooltip
+    {
+        get => _networkTooltip;
+        private set => SetProperty(ref _networkTooltip, value);
+    }
+
+    public int VolumePercent
+    {
+        get => _volumePercent;
+        private set => SetProperty(ref _volumePercent, value);
+    }
+
+    public bool IsMuted
+    {
+        get => _isMuted;
+        private set => SetProperty(ref _isMuted, value);
+    }
+
+    public string VolumeTooltip
+    {
+        get => _volumeTooltip;
+        private set => SetProperty(ref _volumeTooltip, value);
+    }
+
+    public bool HasBattery
+    {
+        get => _hasBattery;
+        private set => SetProperty(ref _hasBattery, value);
+    }
+
+    public string BatteryText
+    {
+        get => _batteryText;
+        private set => SetProperty(ref _batteryText, value);
+    }
+
+    public AppSettings Settings => _settingsService.Current;
+
+    // Live appearance properties driven by Control Center -> Appearance sliders
+    public CornerRadius DockCornerRadius => new(Math.Clamp(Settings.Appearance.CornerRadius, 0, 28));
+
+    public Brush DockBackgroundBrush
+    {
+        get
+        {
+            var alpha = (byte)Math.Round(Math.Clamp(Settings.Appearance.Transparency, 0.35, 1.0) * 255.0);
+            var brush = new SolidColorBrush(Color.FromArgb(alpha, 0x11, 0x16, 0x22));
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public double DockIconImageSize => Math.Clamp(Settings.Appearance.IconSize, 20, 48);
+
+    public double DockItemSize => Math.Clamp(Settings.Appearance.IconSize + 10, 32, 58);
+
+    public Thickness DockPadding
+    {
+        get
+        {
+            var extraHeight = Math.Max(0, Settings.Appearance.TaskbarHeight - DockItemSize);
+            var padY = Math.Clamp(extraHeight / 2.0, 4, 22);
+            return new Thickness(14, padY, 14, padY);
+        }
+    }
+
+    public RelayCommand OpenSettingsCommand { get; }
+    public AsyncRelayCommand LaunchAppCommand { get; }
+    public AsyncRelayCommand ActivateOrLaunchAppCommand { get; }
+    public RelayCommand RunAppAsAdminCommand { get; }
+    public RelayCommand OpenAppLocationCommand { get; }
+    public RelayCommand CloseAppCommand { get; }
+    public AsyncRelayCommand UnpinAppCommand { get; }
+    public RelayCommand RestoreWindowCommand { get; }
+    public RelayCommand OpenAvailableNetworksCommand { get; }
+    public RelayCommand OpenNetworkCommand { get; }
+    public RelayCommand ToggleMuteCommand { get; }
+    public RelayCommand OpenSoundSettingsCommand { get; }
+    public RelayCommand OpenNotificationsCommand { get; }
+    public RelayCommand OpenTaskManagerCommand { get; }
+    public RelayCommand ShowDesktopCommand { get; }
+    public RelayCommand OpenWindowsTaskbarSettingsCommand { get; }
+    public AsyncRelayCommand ToggleHideWindowsTaskbarCommand { get; }
+    public RelayCommand RestoreWindowsTaskbarCommand { get; }
+    public RelayCommand ExitAppCommand { get; }
+
+    public string ToggleHideTaskbarMenuText => Settings.General.HideWindowsTaskbar
+        ? "Show Windows Taskbar"
+        : "Hide Windows Taskbar";
+
+    public MainTaskbarViewModel(
+        ISettingsService settingsService,
+        IIconCacheService iconCacheService,
+        IAppLauncherService appLauncherService,
+        ISystemTrayService systemTrayService,
+        IWindowManagerService windowManagerService,
+        ILoggerService logger)
+    {
+        _settingsService = settingsService;
+        _iconCacheService = iconCacheService;
+        _appLauncherService = appLauncherService;
+        _systemTrayService = systemTrayService;
+        _windowManagerService = windowManagerService;
+        _logger = logger;
+
+        OpenSettingsCommand = new RelayCommand(() => _openSettingsAction?.Invoke());
+        LaunchAppCommand = new AsyncRelayCommand(LaunchAppAsync);
+        ActivateOrLaunchAppCommand = new AsyncRelayCommand(ActivateOrLaunchAppAsync);
+        RunAppAsAdminCommand = new RelayCommand(RunAppAsAdmin);
+        OpenAppLocationCommand = new RelayCommand(OpenAppLocation);
+        CloseAppCommand = new RelayCommand(CloseApp);
+        UnpinAppCommand = new AsyncRelayCommand(UnpinAppAsync);
+        RestoreWindowCommand = new RelayCommand(param =>
+        {
+            if (param is RunningWindowItem win)
+            {
+                _windowManagerService.RestoreAndFocusWindow(win.Handle);
+                RefreshMinimizedApps();
+            }
+        });
+        OpenAvailableNetworksCommand = new RelayCommand(() => _systemTrayService.OpenAvailableNetworks());
+        OpenNetworkCommand = new RelayCommand(() => _systemTrayService.OpenNetworkSettings());
+        ToggleMuteCommand = new RelayCommand(() =>
+        {
+            _systemTrayService.ToggleMute();
+            RefreshSystemStatus();
+        });
+        OpenSoundSettingsCommand = new RelayCommand(() => _systemTrayService.OpenSoundSettings());
+        OpenNotificationsCommand = new RelayCommand(() => _systemTrayService.OpenNotifications());
+        OpenTaskManagerCommand = new RelayCommand(() => SafeStartProcess("taskmgr.exe"));
+        ShowDesktopCommand = new RelayCommand(TriggerShowDesktop);
+        OpenWindowsTaskbarSettingsCommand = new RelayCommand(() => SafeStartProcess("ms-settings:taskbar"));
+        ToggleHideWindowsTaskbarCommand = new AsyncRelayCommand(ToggleHideWindowsTaskbarAsync);
+        RestoreWindowsTaskbarCommand = new RelayCommand(() =>
+        {
+            _settingsService.Current.General.HideWindowsTaskbar = false;
+            _windowManagerService.RestoreWindowsTaskbar();
+            OnPropertyChanged(nameof(ToggleHideTaskbarMenuText));
+            _ = _settingsService.SaveAsync(_settingsService.Current);
+        });
+        ExitAppCommand = new RelayCommand(() => Application.Current?.Shutdown());
+
+        _settingsService.SettingsChanged += (_, _) => RunOnUiThread(() =>
+        {
+            OnPropertyChanged(nameof(Settings));
+            OnPropertyChanged(nameof(ToggleHideTaskbarMenuText));
+            OnPropertyChanged(nameof(DockCornerRadius));
+            OnPropertyChanged(nameof(DockBackgroundBrush));
+            OnPropertyChanged(nameof(DockIconImageSize));
+            OnPropertyChanged(nameof(DockItemSize));
+            OnPropertyChanged(nameof(DockPadding));
+            SyncPinnedApps();
+            UpdateTimerInterval();
+        });
+
+        _systemTrayService.StatusChanged += (_, _) => RunOnUiThread(RefreshSystemStatus);
+        _windowManagerService.WindowsChanged += (_, _) => RunOnUiThread(RefreshMinimizedApps);
+
+        _systemTrayService.Initialize();
+        _windowManagerService.StartTracking();
+
+        UpdateClock();
+        SyncPinnedApps();
+        RefreshSystemStatus();
+        RefreshMinimizedApps();
+
+        // Single lightweight timer for clock + minimized windows + volume snapshot.
+        _refreshTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = GetConfiguredInterval()
+        };
+        _refreshTimer.Tick += (_, _) =>
+        {
+            UpdateClock();
+            RefreshSystemStatus();
+            RefreshMinimizedApps();
+        };
+        _refreshTimer.Start();
+    }
+
+    public void AttachOpenSettingsHandler(Action handler)
+    {
+        _openSettingsAction = handler;
+    }
+
+    public void SyncPinnedApps()
+    {
+        PinnedApps.Clear();
+        foreach (var app in _settingsService.Current.PinnedApps.OrderBy(a => a.SortOrder))
+        {
+            if (app.IconSource is null)
+            {
+                var iconPath = !string.IsNullOrWhiteSpace(app.CustomIconPath)
+                    ? app.CustomIconPath
+                    : app.ExecutablePath;
+                app.IconSource = _iconCacheService.GetIcon(iconPath, 48);
+            }
+
+            PinnedApps.Add(app);
+        }
+
+        _logger.Debug(nameof(MainTaskbarViewModel), $"Synced {PinnedApps.Count} pinned app(s) to taskbar dock.");
+    }
+
+    private void RefreshSystemStatus()
+    {
+        var snapshot = _systemTrayService.CaptureStatus();
+        _networkKind = snapshot.NetworkKind;
+        OnPropertyChanged(nameof(IsWifiConnected));
+        OnPropertyChanged(nameof(IsEthernetConnected));
+        OnPropertyChanged(nameof(IsDisconnected));
+        NetworkTooltip = snapshot.NetworkTooltip;
+
+        VolumePercent = snapshot.VolumePercent;
+        IsMuted = snapshot.IsMuted;
+        VolumeTooltip = snapshot.IsMuted
+            ? "Muted (Click for volume • Right-click for settings)"
+            : $"Volume: {snapshot.VolumePercent}% (Click for volume • Right-click for settings)";
+
+        HasBattery = snapshot.HasBattery;
+        BatteryText = snapshot.HasBattery
+            ? $"{snapshot.BatteryPercent}%{(snapshot.IsCharging ? " ⚡" : string.Empty)}"
+            : string.Empty;
+    }
+
+    private void RefreshMinimizedApps()
+    {
+        var allOpen = _windowManagerService.GetMinimizedOrRunningWindows(minimizedOnly: false);
+
+        // Update running state on pinned dock apps so open apps show a subtle lifted indicator.
+        foreach (var pinned in PinnedApps)
+        {
+            var match = allOpen.Any(w =>
+                (!string.IsNullOrWhiteSpace(w.ExecutablePath)
+                    && w.ExecutablePath.Equals(pinned.ExecutablePath, StringComparison.OrdinalIgnoreCase))
+                || (!string.IsNullOrWhiteSpace(pinned.DisplayName)
+                    && w.Title.Contains(pinned.DisplayName, StringComparison.OrdinalIgnoreCase)));
+            pinned.IsRunning = match;
+        }
+
+        var items = allOpen.Where(w => w.IsMinimized).ToList();
+
+        // Skip rebuilding if window handles haven't changed (prevents unnecessary UI allocations).
+        if (items.Count == MinimizedApps.Count)
+        {
+            var same = true;
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i].Handle != MinimizedApps[i].Handle)
+                {
+                    same = false;
+                    break;
+                }
+            }
+
+            if (same)
+            {
+                return;
+            }
+        }
+
+        MinimizedApps.Clear();
+        foreach (var item in items)
+        {
+            MinimizedApps.Add(item);
+        }
+
+        OnPropertyChanged(nameof(HasMinimizedApps));
+    }
+
+    private void RunAppAsAdmin(object? parameter)
+    {
+        if (parameter is not TaskbarAppItem item || string.IsNullOrWhiteSpace(item.ExecutablePath))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = item.ExecutablePath,
+                Arguments = item.Arguments ?? string.Empty,
+                UseShellExecute = true,
+                Verb = "runas"
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug(nameof(MainTaskbarViewModel), $"Run as admin cancelled/failed: {ex.Message}");
+        }
+    }
+
+    private void CloseApp(object? parameter)
+    {
+        if (parameter is not TaskbarAppItem item)
+        {
+            return;
+        }
+
+        var existingWindow = FindMatchingWindow(item);
+        if (existingWindow is not null)
+        {
+            _windowManagerService.CloseWindow(existingWindow.Handle);
+            item.IsRunning = false;
+            RefreshMinimizedApps();
+        }
+    }
+
+    private void OpenAppLocation(object? parameter)
+    {
+        if (parameter is not TaskbarAppItem item)
+        {
+            return;
+        }
+
+        if (!_appLauncherService.OpenContainingFolder(item, out var error) && !string.IsNullOrWhiteSpace(error))
+        {
+            MessageBox.Show(error, AppConstants.AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async Task ToggleHideWindowsTaskbarAsync()
+    {
+        var newHideState = !_settingsService.Current.General.HideWindowsTaskbar;
+        _settingsService.Current.General.HideWindowsTaskbar = newHideState;
+        _windowManagerService.SetWindowsTaskbarVisible(!newHideState);
+        OnPropertyChanged(nameof(ToggleHideTaskbarMenuText));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+    }
+
+    private async Task UnpinAppAsync(object? parameter)
+    {
+        if (parameter is not TaskbarAppItem item)
+        {
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Unpin '{item.DisplayName}' from Solix Taskbar?\n\nThe original application will NOT be deleted.",
+            AppConstants.AppName,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        _settingsService.Current.PinnedApps.RemoveAll(a => a.Id == item.Id);
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+    }
+
+    private static void SafeStartProcess(string target)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = target, UseShellExecute = true });
+        }
+        catch
+        {
+            // Ignore shell launch failures safely.
+        }
+    }
+
+    private static void TriggerShowDesktop()
+    {
+        const byte VK_LWIN = 0x5B;
+        const byte VK_D = 0x44;
+        const uint KEYEVENTF_KEYUP = 0x0002;
+        keybd_event(VK_LWIN, 0, 0, UIntPtr.Zero);
+        keybd_event(VK_D, 0, 0, UIntPtr.Zero);
+        keybd_event(VK_D, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+        keybd_event(VK_LWIN, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
+    private async Task ActivateOrLaunchAppAsync(object? parameter)
+    {
+        if (parameter is not TaskbarAppItem item)
+        {
+            return;
+        }
+
+        var existingWindow = FindMatchingWindow(item);
+        if (existingWindow is not null)
+        {
+            _windowManagerService.ToggleMinimizeOrFocusWindow(existingWindow.Handle);
+            RefreshMinimizedApps();
+            return;
+        }
+
+        await LaunchAppAsync(item).ConfigureAwait(true);
+    }
+
+    private RunningWindowItem? FindMatchingWindow(TaskbarAppItem item)
+    {
+        var allOpen = _windowManagerService.GetMinimizedOrRunningWindows(minimizedOnly: false);
+        return allOpen.FirstOrDefault(w =>
+            (!string.IsNullOrWhiteSpace(w.ExecutablePath)
+                && w.ExecutablePath.Equals(item.ExecutablePath, StringComparison.OrdinalIgnoreCase))
+            || (!string.IsNullOrWhiteSpace(item.DisplayName)
+                && w.Title.Contains(item.DisplayName, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private async Task LaunchAppAsync(object? parameter)
+    {
+        if (parameter is not TaskbarAppItem item)
+        {
+            return;
+        }
+
+        var (success, error) = await _appLauncherService.LaunchAsync(item).ConfigureAwait(true);
+        if (!success && !string.IsNullOrWhiteSpace(error))
+        {
+            MessageBox.Show(error, AppConstants.AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void UpdateClock()
+    {
+        var now = DateTime.Now;
+        TimeText = now.ToString("HH:mm");
+        DateText = now.ToString("ddd, MMM d");
+    }
+
+    private TimeSpan GetConfiguredInterval()
+    {
+        var seconds = _settingsService.Current.Performance.LowResourceMode
+            ? Math.Max(10, _settingsService.Current.Performance.SystemPollIntervalSeconds)
+            : Math.Clamp(_settingsService.Current.Performance.SystemPollIntervalSeconds, 3, 30);
+        return TimeSpan.FromSeconds(seconds);
+    }
+
+    private void UpdateTimerInterval()
+    {
+        _refreshTimer.Interval = GetConfiguredInterval();
+    }
+
+    private static void RunOnUiThread(Action action)
+    {
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+        {
+            dispatcher.Invoke(action);
+            return;
+        }
+
+        action();
+    }
+
+    public void Dispose()
+    {
+        _refreshTimer.Stop();
+        _systemTrayService.Shutdown();
+        _windowManagerService.StopTracking();
+    }
+}
