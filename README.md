@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="SolixTaskbar/Resources/Icons/solix-logo.png" alt="Solix Taskbar Logo" width="96" />
+  <img src="assets/solix-logo.png" alt="Solix Taskbar Logo" width="110" />
 </p>
 
 <h1 align="center">Solix Taskbar</h1>
