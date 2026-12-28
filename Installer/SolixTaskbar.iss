@@ -50,6 +50,9 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "SolixTaskbar"; Flags: uninsdeletevalue
+
 [Code]
 function FindWindow(lpClassName: string; lpWindowName: string): HWND;
   external 'FindWindowW@user32.dll stdcall';

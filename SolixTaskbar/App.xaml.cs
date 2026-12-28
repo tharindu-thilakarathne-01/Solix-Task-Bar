@@ -58,11 +58,37 @@ public partial class App : Application
             // Apply optional native taskbar hide only after Solix Taskbar is successfully visible.
             if (settingsService.Current.General.HideWindowsTaskbar)
             {
-                _serviceProvider.GetRequiredService<IWindowManagerService>().SetWindowsTaskbarVisible(false);
+                var windowManager = _serviceProvider.GetRequiredService<IWindowManagerService>();
+                windowManager.SetWindowsTaskbarVisible(false);
+
+                // During Windows login boot, explorer.exe may finish creating the taskbar slightly after startup.
+                // Re-apply once after a brief delay so the native taskbar stays hidden reliably after reboot.
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(2500).ConfigureAwait(false);
+                    Dispatcher.Invoke(() =>
+                    {
+                        if (settingsService.Current.General.HideWindowsTaskbar)
+                        {
+                            windowManager.SetWindowsTaskbarVisible(false);
+                        }
+                    });
+                });
             }
 
-            // Show the Solix Viewer-style Control Center on initial launch for easy management.
-            ShowSettingsWindow();
+            // Ensure startup registry stays aligned if the user explicitly enabled StartWithWindows.
+            var startupService = _serviceProvider.GetRequiredService<IStartupService>();
+            if (settingsService.Current.General.StartWithWindows && !startupService.IsStartupEnabled())
+            {
+                startupService.SetStartupEnabled(true);
+            }
+
+            // Only show the Control Center window when launched manually (not via --startup on Windows login).
+            var isAutoStartup = e.Args.Any(a => a.Equals("--startup", StringComparison.OrdinalIgnoreCase));
+            if (!isAutoStartup)
+            {
+                ShowSettingsWindow();
+            }
         }
         catch (Exception ex)
         {

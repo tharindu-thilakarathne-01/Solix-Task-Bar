@@ -425,7 +425,8 @@
                                 <StackPanel Visibility="{Binding IsGeneralPage, Converter={StaticResource BoolToVis}}">
                                     <Border Style="{StaticResource SolixCardBorder}">
                                         <StackPanel>
-                                            <CheckBox Content="Start Solix Taskbar with Windows (enabled in Phase 9)" IsChecked="{Binding Settings.General.StartWithWindows}"
+                                            <CheckBox Content="Start Solix Taskbar automatically with Windows"
+                                                      IsChecked="{Binding Settings.General.StartWithWindows}"
                                                       Foreground="{StaticResource SolixTextPrimaryBrush}" Margin="0,4" />
                                             <CheckBox Content="Show floating taskbar" IsChecked="{Binding Settings.General.IsTaskbarVisible}"
                                                       Foreground="{StaticResource SolixTextPrimaryBrush}" Margin="0,4" />

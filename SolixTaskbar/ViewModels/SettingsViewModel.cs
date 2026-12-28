@@ -27,6 +27,7 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly IComponentCheckerService _componentCheckerService;
     private readonly IPerformanceService _performanceService;
     private readonly IWindowManagerService _windowManagerService;
+    private readonly IStartupService _startupService;
     private readonly UpdateService _updateService;
     private readonly ILoggerService _logger;
 
@@ -161,6 +162,7 @@ public sealed class SettingsViewModel : ObservableObject
         IComponentCheckerService componentCheckerService,
         IPerformanceService performanceService,
         IWindowManagerService windowManagerService,
+        IStartupService startupService,
         UpdateService updateService,
         ILoggerService logger)
     {
@@ -169,8 +171,12 @@ public sealed class SettingsViewModel : ObservableObject
         _componentCheckerService = componentCheckerService;
         _performanceService = performanceService;
         _windowManagerService = windowManagerService;
+        _startupService = startupService;
         _updateService = updateService;
         _logger = logger;
+
+        // Keep checkbox synchronized with the actual Windows Startup Registry state.
+        _settingsService.Current.General.StartWithWindows = _startupService.IsStartupEnabled();
 
         NavigateCommand = new RelayCommand(param =>
         {
@@ -306,6 +312,7 @@ public sealed class SettingsViewModel : ObservableObject
     private async Task SaveSettingsAsync()
     {
         await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        _startupService.SetStartupEnabled(_settingsService.Current.General.StartWithWindows);
         _windowManagerService.SetWindowsTaskbarVisible(!_settingsService.Current.General.HideWindowsTaskbar);
         StatusMessage = _settingsService.Current.General.HideWindowsTaskbar
             ? "Settings saved. Original Windows taskbar is now hidden (auto-restores on exit)."

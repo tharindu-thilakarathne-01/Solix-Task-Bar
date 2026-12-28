@@ -30,6 +30,7 @@ public partial class StartMenuWindow : Window
     private readonly Action _openControlCenter;
     private List<TaskbarAppItem> _allPinned = [];
     private bool _isClosing;
+    private bool _suppressDeactivateClose;
 
     public StartMenuWindow(
         ISettingsService settingsService,
@@ -377,17 +378,68 @@ public partial class StartMenuWindow : Window
 
     private void Restart_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show("Restart your PC now?", AppConstants.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        _suppressDeactivateClose = true;
+        try
         {
-            SafeStart("shutdown", "/r /t 0");
+            var result = MessageBox.Show(
+                this,
+                "Restart your PC now?",
+                AppConstants.AppName,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                RunShutdownCommand("/r /t 0");
+                SafeClose();
+            }
+        }
+        finally
+        {
+            _suppressDeactivateClose = false;
         }
     }
 
     private void Shutdown_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show("Shut down your PC now?", AppConstants.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        _suppressDeactivateClose = true;
+        try
         {
-            SafeStart("shutdown", "/s /t 0");
+            var result = MessageBox.Show(
+                this,
+                "Shut down your PC now?",
+                AppConstants.AppName,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                RunShutdownCommand("/s /t 0");
+                SafeClose();
+            }
+        }
+        finally
+        {
+            _suppressDeactivateClose = false;
+        }
+    }
+
+    private static void RunShutdownCommand(string arguments)
+    {
+        try
+        {
+            var shutdownExe = Path.Combine(Environment.SystemDirectory, "shutdown.exe");
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = shutdownExe,
+                Arguments = arguments,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Power action failed: {ex.Message}", AppConstants.AppName, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -408,7 +460,13 @@ public partial class StartMenuWindow : Window
         }
     }
 
-    private void Window_Deactivated(object sender, EventArgs e) => SafeClose();
+    private void Window_Deactivated(object sender, EventArgs e)
+    {
+        if (!_suppressDeactivateClose)
+        {
+            SafeClose();
+        }
+    }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
