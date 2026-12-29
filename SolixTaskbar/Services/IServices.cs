@@ -46,6 +46,7 @@ public interface IWindowManagerService : IDisposable
     void RestoreAndFocusWindow(IntPtr handle);
     void ToggleMinimizeOrFocusWindow(IntPtr handle);
     void CloseWindow(IntPtr handle);
+    bool IsForegroundWindowFullscreen();
     void SetWindowsTaskbarVisible(bool visible);
     void RestoreWindowsTaskbar();
 }

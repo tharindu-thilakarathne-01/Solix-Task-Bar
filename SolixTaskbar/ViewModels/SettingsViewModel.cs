@@ -145,6 +145,15 @@ public sealed class SettingsViewModel : ObservableObject
     public AsyncRelayCommand RemoveAppCommand { get; }
     public AsyncRelayCommand SaveSettingsCommand { get; }
     public AsyncRelayCommand ResetAppearanceCommand { get; }
+    public AsyncRelayCommand SelectThemeCommand { get; }
+    public AsyncRelayCommand SetDockColorCommand { get; }
+    public AsyncRelayCommand ClearDockColorCommand { get; }
+    public AsyncRelayCommand SetIconFrameColorCommand { get; }
+    public AsyncRelayCommand ClearIconFrameColorCommand { get; }
+    public AsyncRelayCommand SetRunningIndicatorColorCommand { get; }
+    public AsyncRelayCommand ClearRunningIndicatorColorCommand { get; }
+    public AsyncRelayCommand SetStartButtonColorCommand { get; }
+    public AsyncRelayCommand ClearStartButtonColorCommand { get; }
     public AsyncRelayCommand CheckComponentsCommand { get; }
     public AsyncRelayCommand InstallComponentCommand { get; }
     public RelayCommand OpenDownloadUrlCommand { get; }
@@ -190,6 +199,15 @@ public sealed class SettingsViewModel : ObservableObject
         RemoveAppCommand = new AsyncRelayCommand(RemoveAppAsync, onError: HandleError);
         SaveSettingsCommand = new AsyncRelayCommand(SaveSettingsAsync, onError: HandleError);
         ResetAppearanceCommand = new AsyncRelayCommand(ResetAppearanceAsync, onError: HandleError);
+        SelectThemeCommand = new AsyncRelayCommand(SelectThemeAsync, onError: HandleError);
+        SetDockColorCommand = new AsyncRelayCommand(SetDockColorAsync, onError: HandleError);
+        ClearDockColorCommand = new AsyncRelayCommand(ClearDockColorAsync, onError: HandleError);
+        SetIconFrameColorCommand = new AsyncRelayCommand(SetIconFrameColorAsync, onError: HandleError);
+        ClearIconFrameColorCommand = new AsyncRelayCommand(ClearIconFrameColorAsync, onError: HandleError);
+        SetRunningIndicatorColorCommand = new AsyncRelayCommand(SetRunningIndicatorColorAsync, onError: HandleError);
+        ClearRunningIndicatorColorCommand = new AsyncRelayCommand(ClearRunningIndicatorColorAsync, onError: HandleError);
+        SetStartButtonColorCommand = new AsyncRelayCommand(SetStartButtonColorAsync, onError: HandleError);
+        ClearStartButtonColorCommand = new AsyncRelayCommand(ClearStartButtonColorAsync, onError: HandleError);
         CheckComponentsCommand = new AsyncRelayCommand(CheckComponentsAsync, onError: HandleError);
         InstallComponentCommand = new AsyncRelayCommand(InstallComponentAsync, onError: HandleError);
         OpenDownloadUrlCommand = new RelayCommand(param =>
@@ -322,15 +340,135 @@ public sealed class SettingsViewModel : ObservableObject
     private async Task ResetAppearanceAsync()
     {
         var appearance = _settingsService.Current.Appearance;
+        appearance.Theme = AppTheme.Dark;
         appearance.TaskbarHeight = 52;
         appearance.IconSize = 30;
         appearance.CornerRadius = 16;
         appearance.Transparency = 0.88;
         appearance.AnimationIntensity = 0.6;
+        appearance.CustomDockColorHex = string.Empty;
+        appearance.ShowIconFrame = true;
+        appearance.CustomIconFrameColorHex = string.Empty;
+        appearance.ShowRunningIndicator = true;
+        appearance.CustomRunningIndicatorColorHex = string.Empty;
+        appearance.ShowStartButtonFrame = true;
+        appearance.CustomStartButtonColorHex = string.Empty;
 
         OnPropertyChanged(nameof(Settings));
         await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
         StatusMessage = "Appearance reset to default values.";
+    }
+
+    private async Task SelectThemeAsync(object? parameter)
+    {
+        if (parameter is not string themeName || !Enum.TryParse<AppTheme>(themeName, true, out var theme))
+        {
+            return;
+        }
+
+        var appearance = _settingsService.Current.Appearance;
+        appearance.Theme = theme;
+        appearance.CustomDockColorHex = string.Empty;
+
+        // Apply sensible default opacity per theme (user can still fine-tune with slider).
+        appearance.Transparency = theme switch
+        {
+            AppTheme.FullGlass => 0.18,
+            AppTheme.Light => 0.86,
+            AppTheme.Midnight => 0.92,
+            AppTheme.Ocean => 0.78,
+            _ => 0.88
+        };
+
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = $"Applied '{theme}' theme.";
+    }
+
+    private async Task SetDockColorAsync(object? parameter)
+    {
+        if (parameter is not string hex || string.IsNullOrWhiteSpace(hex))
+        {
+            return;
+        }
+
+        _settingsService.Current.Appearance.CustomDockColorHex = hex.Trim();
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = $"Custom dock color set to {hex.Trim()}.";
+    }
+
+    private async Task ClearDockColorAsync()
+    {
+        _settingsService.Current.Appearance.CustomDockColorHex = string.Empty;
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = "Custom dock color removed (using theme default).";
+    }
+
+    private async Task SetIconFrameColorAsync(object? parameter)
+    {
+        if (parameter is not string hex || string.IsNullOrWhiteSpace(hex))
+        {
+            return;
+        }
+
+        _settingsService.Current.Appearance.ShowIconFrame = true;
+        _settingsService.Current.Appearance.CustomIconFrameColorHex = hex.Trim();
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = $"Icon frame color set to {hex.Trim()}.";
+    }
+
+    private async Task ClearIconFrameColorAsync()
+    {
+        _settingsService.Current.Appearance.CustomIconFrameColorHex = string.Empty;
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = "Custom icon frame color removed (using theme default).";
+    }
+
+    private async Task SetRunningIndicatorColorAsync(object? parameter)
+    {
+        if (parameter is not string hex || string.IsNullOrWhiteSpace(hex))
+        {
+            return;
+        }
+
+        _settingsService.Current.Appearance.ShowRunningIndicator = true;
+        _settingsService.Current.Appearance.CustomRunningIndicatorColorHex = hex.Trim();
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = $"Running indicator color set to {hex.Trim()}.";
+    }
+
+    private async Task ClearRunningIndicatorColorAsync()
+    {
+        _settingsService.Current.Appearance.CustomRunningIndicatorColorHex = string.Empty;
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = "Running indicator color reset to default.";
+    }
+
+    private async Task SetStartButtonColorAsync(object? parameter)
+    {
+        if (parameter is not string hex || string.IsNullOrWhiteSpace(hex))
+        {
+            return;
+        }
+
+        _settingsService.Current.Appearance.CustomStartButtonColorHex = hex.Trim();
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = $"Start button color set to {hex.Trim()}.";
+    }
+
+    private async Task ClearStartButtonColorAsync()
+    {
+        _settingsService.Current.Appearance.CustomStartButtonColorHex = string.Empty;
+        OnPropertyChanged(nameof(Settings));
+        await _settingsService.SaveAsync(_settingsService.Current).ConfigureAwait(true);
+        StatusMessage = "Start button color reset to default.";
     }
 
     public async Task CheckComponentsAsync()

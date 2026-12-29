@@ -185,11 +185,15 @@ public sealed class SettingsService : ISettingsService
         settings.Performance ??= new PerformanceSettings();
         settings.PinnedApps ??= [];
 
-        settings.Appearance.Transparency = Math.Clamp(settings.Appearance.Transparency, 0.25, 1.0);
+        settings.Appearance.Transparency = Math.Clamp(settings.Appearance.Transparency, 0.08, 1.0);
         settings.Appearance.TaskbarHeight = Math.Clamp(settings.Appearance.TaskbarHeight, 36, 96);
         settings.Appearance.IconSize = Math.Clamp(settings.Appearance.IconSize, 20, 64);
         settings.Appearance.CornerRadius = Math.Clamp(settings.Appearance.CornerRadius, 0, 32);
         settings.Appearance.AnimationIntensity = Math.Clamp(settings.Appearance.AnimationIntensity, 0.0, 1.0);
+        settings.Appearance.CustomDockColorHex ??= string.Empty;
+        settings.Appearance.CustomIconFrameColorHex ??= string.Empty;
+        settings.Appearance.CustomRunningIndicatorColorHex ??= string.Empty;
+        settings.Appearance.CustomStartButtonColorHex ??= string.Empty;
         settings.Performance.SystemPollIntervalSeconds = Math.Clamp(settings.Performance.SystemPollIntervalSeconds, 2, 60);
         settings.Performance.PerformanceSampleIntervalSeconds = Math.Clamp(settings.Performance.PerformanceSampleIntervalSeconds, 1, 60);
         settings.Performance.MaxIconCacheEntries = Math.Clamp(settings.Performance.MaxIconCacheEntries, 16, 512);

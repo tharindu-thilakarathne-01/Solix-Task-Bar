@@ -5,7 +5,10 @@ namespace SolixTaskbar.Models;
 public enum AppTheme
 {
     Dark = 0,
-    Light = 1
+    Light = 1,
+    FullGlass = 2,
+    Midnight = 3,
+    Ocean = 4
 }
 
 public enum TaskbarPosition
@@ -45,6 +48,13 @@ public sealed class AppearanceSettings
     public TaskbarPosition Position { get; set; } = TaskbarPosition.Bottom;
     public double AnimationIntensity { get; set; } = 0.6;
     public int MonitorIndex { get; set; }
+    public string CustomDockColorHex { get; set; } = string.Empty;
+    public bool ShowIconFrame { get; set; } = true;
+    public string CustomIconFrameColorHex { get; set; } = string.Empty;
+    public bool ShowRunningIndicator { get; set; } = true;
+    public string CustomRunningIndicatorColorHex { get; set; } = string.Empty;
+    public bool ShowStartButtonFrame { get; set; } = true;
+    public string CustomStartButtonColorHex { get; set; } = string.Empty;
 }
 
 public sealed class PerformanceSettings

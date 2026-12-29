@@ -2,7 +2,7 @@
 ; Builds a professional Windows 10 x64 Setup EXE with full uninstaller.
 
 #define MyAppName "Solix Taskbar"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.2.0"
 #define MyAppPublisher "Solix"
 #define MyAppExeName "SolixTaskbar.exe"
 #define PublishDir "..\publish\win-x64"

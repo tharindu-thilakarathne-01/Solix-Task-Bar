@@ -98,17 +98,260 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
 
     public AppSettings Settings => _settingsService.Current;
 
-    // Live appearance properties driven by Control Center -> Appearance sliders
+    // Live appearance properties driven by Control Center -> Appearance settings & themes
     public CornerRadius DockCornerRadius => new(Math.Clamp(Settings.Appearance.CornerRadius, 0, 28));
 
     public Brush DockBackgroundBrush
     {
         get
         {
-            var alpha = (byte)Math.Round(Math.Clamp(Settings.Appearance.Transparency, 0.35, 1.0) * 255.0);
-            var brush = new SolidColorBrush(Color.FromArgb(alpha, 0x11, 0x16, 0x22));
+            var baseColor = TryParseHexColor(Settings.Appearance.CustomDockColorHex)
+                ?? Settings.Appearance.Theme switch
+                {
+                    AppTheme.Light => Color.FromRgb(0xF2, 0xF5, 0xFA),
+                    AppTheme.FullGlass => Color.FromRgb(0xFF, 0xFF, 0xFF),
+                    AppTheme.Midnight => Color.FromRgb(0x07, 0x09, 0x0E),
+                    AppTheme.Ocean => Color.FromRgb(0x0C, 0x1E, 0x3A),
+                    _ => Color.FromRgb(0x11, 0x16, 0x22)
+                };
+
+            var alpha = (byte)Math.Round(Math.Clamp(Settings.Appearance.Transparency, 0.08, 1.0) * 255.0);
+            var brush = new SolidColorBrush(Color.FromArgb(alpha, baseColor.R, baseColor.G, baseColor.B));
             brush.Freeze();
             return brush;
+        }
+    }
+
+    public Brush DockBorderBrush
+    {
+        get
+        {
+            var color = Settings.Appearance.Theme switch
+            {
+                AppTheme.Light => Color.FromArgb(0x40, 0x11, 0x18, 0x27),
+                AppTheme.FullGlass => Color.FromArgb(0x58, 0xFF, 0xFF, 0xFF),
+                AppTheme.Ocean => Color.FromArgb(0x55, 0x38, 0xBD, 0xF8),
+                AppTheme.Midnight => Color.FromArgb(0x38, 0x3B, 0x82, 0xF6),
+                _ => Color.FromArgb(0xFF, 0x24, 0x2B, 0x3D)
+            };
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush DockTextPrimaryBrush
+    {
+        get
+        {
+            var color = Settings.Appearance.Theme == AppTheme.Light
+                ? Color.FromRgb(0x11, 0x18, 0x27)
+                : Color.FromRgb(0xF4, 0xF6, 0xFA);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush DockTextSecondaryBrush
+    {
+        get
+        {
+            var color = Settings.Appearance.Theme == AppTheme.Light
+                ? Color.FromRgb(0x4B, 0x55, 0x63)
+                : Color.FromRgb(0xA7, 0xB0, 0xC0);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush DockIconStrokeBrush
+    {
+        get
+        {
+            var color = Settings.Appearance.Theme == AppTheme.Light
+                ? Color.FromRgb(0x1F, 0x29, 0x37)
+                : Color.FromRgb(0xE2, 0xE8, 0xF0);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush IconFrameBackgroundBrush
+    {
+        get
+        {
+            if (!Settings.Appearance.ShowIconFrame)
+            {
+                return Brushes.Transparent;
+            }
+
+            var custom = TryParseHexColor(Settings.Appearance.CustomIconFrameColorHex);
+            var color = custom.HasValue
+                ? Color.FromArgb(0x4D, custom.Value.R, custom.Value.G, custom.Value.B)
+                : Settings.Appearance.Theme == AppTheme.Light
+                    ? Color.FromArgb(0x1C, 0x11, 0x18, 0x27)
+                    : Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush IconFrameBorderBrush
+    {
+        get
+        {
+            if (!Settings.Appearance.ShowIconFrame)
+            {
+                return Brushes.Transparent;
+            }
+
+            var custom = TryParseHexColor(Settings.Appearance.CustomIconFrameColorHex);
+            var color = custom.HasValue
+                ? Color.FromArgb(0x88, custom.Value.R, custom.Value.G, custom.Value.B)
+                : Settings.Appearance.Theme == AppTheme.Light
+                    ? Color.FromArgb(0x28, 0x11, 0x18, 0x27)
+                    : Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush IconFrameRunningBackgroundBrush
+    {
+        get
+        {
+            if (!Settings.Appearance.ShowIconFrame)
+            {
+                return Brushes.Transparent;
+            }
+
+            var custom = TryParseHexColor(Settings.Appearance.CustomIconFrameColorHex);
+            var color = custom.HasValue
+                ? Color.FromArgb(0x70, custom.Value.R, custom.Value.G, custom.Value.B)
+                : Color.FromArgb(0x30, 0x3B, 0x82, 0xF6);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush IconFrameRunningBorderBrush
+    {
+        get
+        {
+            if (!Settings.Appearance.ShowIconFrame)
+            {
+                return Brushes.Transparent;
+            }
+
+            var custom = TryParseHexColor(Settings.Appearance.CustomIconFrameColorHex);
+            var color = custom.HasValue
+                ? Color.FromArgb(0xCC, custom.Value.R, custom.Value.G, custom.Value.B)
+                : Color.FromArgb(0x66, 0x60, 0xA5, 0xFA);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Thickness IconFrameBorderThickness => Settings.Appearance.ShowIconFrame
+        ? new Thickness(1)
+        : new Thickness(0);
+
+    public bool ShowRunningIndicator => Settings.Appearance.ShowRunningIndicator;
+
+    public Brush RunningIndicatorBrush
+    {
+        get
+        {
+            var custom = TryParseHexColor(Settings.Appearance.CustomRunningIndicatorColorHex);
+            var color = custom ?? Color.FromRgb(0x2F, 0x7C, 0xF6);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush StartButtonFrameBackgroundBrush
+    {
+        get
+        {
+            if (!Settings.Appearance.ShowStartButtonFrame)
+            {
+                return Brushes.Transparent;
+            }
+
+            var custom = TryParseHexColor(Settings.Appearance.CustomStartButtonColorHex);
+            var color = custom.HasValue
+                ? Color.FromArgb(0x45, custom.Value.R, custom.Value.G, custom.Value.B)
+                : Color.FromRgb(0x1C, 0x24, 0x38);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Brush StartButtonFrameBorderBrush
+    {
+        get
+        {
+            if (!Settings.Appearance.ShowStartButtonFrame)
+            {
+                return Brushes.Transparent;
+            }
+
+            var custom = TryParseHexColor(Settings.Appearance.CustomStartButtonColorHex);
+            var color = custom.HasValue
+                ? Color.FromArgb(0x88, custom.Value.R, custom.Value.G, custom.Value.B)
+                : Color.FromArgb(0x33, 0x4B, 0x82, 0xF6);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    public Thickness StartButtonFrameBorderThickness => Settings.Appearance.ShowStartButtonFrame
+        ? new Thickness(1)
+        : new Thickness(0);
+
+    public Brush StartButtonLogoBrush
+    {
+        get
+        {
+            var custom = TryParseHexColor(Settings.Appearance.CustomStartButtonColorHex);
+            var color = custom ?? Color.FromRgb(0x60, 0xA5, 0xFA);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    private static Color? TryParseHexColor(string? hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex))
+        {
+            return null;
+        }
+
+        try
+        {
+            var normalized = hex.Trim();
+            if (!normalized.StartsWith('#'))
+            {
+                normalized = "#" + normalized;
+            }
+
+            var converted = ColorConverter.ConvertFromString(normalized);
+            return converted is Color c ? c : null;
+        }
+        catch
+        {
+            return null;
         }
     }
 
@@ -229,6 +472,21 @@ public sealed class MainTaskbarViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(ToggleHideTaskbarMenuText));
             OnPropertyChanged(nameof(DockCornerRadius));
             OnPropertyChanged(nameof(DockBackgroundBrush));
+            OnPropertyChanged(nameof(DockBorderBrush));
+            OnPropertyChanged(nameof(DockTextPrimaryBrush));
+            OnPropertyChanged(nameof(DockTextSecondaryBrush));
+            OnPropertyChanged(nameof(DockIconStrokeBrush));
+            OnPropertyChanged(nameof(IconFrameBackgroundBrush));
+            OnPropertyChanged(nameof(IconFrameBorderBrush));
+            OnPropertyChanged(nameof(IconFrameRunningBackgroundBrush));
+            OnPropertyChanged(nameof(IconFrameRunningBorderBrush));
+            OnPropertyChanged(nameof(IconFrameBorderThickness));
+            OnPropertyChanged(nameof(ShowRunningIndicator));
+            OnPropertyChanged(nameof(RunningIndicatorBrush));
+            OnPropertyChanged(nameof(StartButtonFrameBackgroundBrush));
+            OnPropertyChanged(nameof(StartButtonFrameBorderBrush));
+            OnPropertyChanged(nameof(StartButtonFrameBorderThickness));
+            OnPropertyChanged(nameof(StartButtonLogoBrush));
             OnPropertyChanged(nameof(DockIconImageSize));
             OnPropertyChanged(nameof(DockItemSize));
             OnPropertyChanged(nameof(DockPadding));

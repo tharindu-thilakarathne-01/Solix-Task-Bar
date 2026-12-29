@@ -8,7 +8,7 @@ namespace SolixTaskbar.Core;
 public static class AppConstants
 {
     public const string AppName = "Solix Taskbar";
-    public const string AppVersion = "0.1.0";
+    public const string AppVersion = "0.2.0";
     // Set this to your public GitHub Releases API URL when publishing, e.g.:
     // "https://api.github.com/repos/<owner>/<repo>/releases/latest"
     public const string UpdateReleaseApiUrl = "https://api.github.com/repos/tharindu-thilakarathne-01/Solix-Task-Bar/releases/latest";

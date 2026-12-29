@@ -208,6 +208,69 @@ public sealed class WindowManagerService : IWindowManagerService
         WindowsChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Detects when another application (game, video, browser F11) occupies the full monitor
+    /// without a normal window caption bar so Solix Taskbar automatically steps aside.
+    /// Excludes the Windows desktop (Progman/WorkerW), taskbar, and Solix Taskbar itself.
+    /// </summary>
+    public bool IsForegroundWindowFullscreen()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd) || !IsWindowVisible(hwnd) || IsIconic(hwnd))
+        {
+            return false;
+        }
+
+        GetWindowThreadProcessId(hwnd, out var pid);
+        if (pid == 0 || pid == _currentProcessId)
+        {
+            return false;
+        }
+
+        var className = new StringBuilder(128);
+        GetClassName(hwnd, className, className.Capacity);
+        var cls = className.ToString();
+        if (cls is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
+        {
+            return false;
+        }
+
+        if (!GetWindowRect(hwnd, out var rect))
+        {
+            return false;
+        }
+
+        var hMonitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        if (hMonitor == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        var monitorInfo = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        if (!GetMonitorInfo(hMonitor, ref monitorInfo))
+        {
+            return false;
+        }
+
+        var m = monitorInfo.rcMonitor;
+        var coversMonitor =
+            rect.Left <= m.Left + 2
+            && rect.Top <= m.Top + 2
+            && rect.Right >= m.Right - 2
+            && rect.Bottom >= m.Bottom - 2;
+
+        if (!coversMonitor)
+        {
+            return false;
+        }
+
+        // Distinguish true fullscreen apps/games/F11 from regular maximized windows with title bars.
+        var style = GetWindowLongPtr(hwnd, GWL_STYLE).ToInt64();
+        var hasCaption = (style & WS_CAPTION) == WS_CAPTION;
+        var isMaximized = IsZoomed(hwnd);
+        return !hasCaption || !isMaximized;
+    }
+
     public void SetWindowsTaskbarVisible(bool visible)
     {
         var cmd = visible ? SW_SHOW : SW_HIDE;
@@ -252,8 +315,11 @@ public sealed class WindowManagerService : IWindowManagerService
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
     private delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
 
+    private const int GWL_STYLE = -16;
     private const int GWL_EXSTYLE = -20;
+    private const long WS_CAPTION = 0x00C00000L;
     private const long WS_EX_TOOLWINDOW = 0x00000080L;
+    private const uint MONITOR_DEFAULTTONEAREST = 2;
     private const uint GW_OWNER = 4;
     private const int DWMWA_CLOAKED = 14;
     private const int SW_HIDE = 0;
@@ -330,8 +396,29 @@ public sealed class WindowManagerService : IWindowManagerService
         public int Bottom;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MONITORINFO
+    {
+        public int cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public uint dwFlags;
+    }
+
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsZoomed(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out int pvAttribute, int cbAttribute);

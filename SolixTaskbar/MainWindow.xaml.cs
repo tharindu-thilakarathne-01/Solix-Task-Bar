@@ -1,6 +1,8 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -13,6 +15,12 @@ namespace SolixTaskbar;
 
 public partial class MainWindow : Window
 {
+    private const int HOTKEY_ID_TOGGLE_DOCK = 0x5101;
+    private const uint MOD_ALT = 0x0001;
+    private const uint MOD_CONTROL = 0x0002;
+    private const uint VK_H = 0x48;
+    private const int WM_HOTKEY = 0x0312;
+
     private static readonly Duration HoverAnimDuration = new(TimeSpan.FromMilliseconds(110));
     private static readonly CubicEase HoverEase = new() { EasingMode = EasingMode.EaseOut };
     private readonly WifiService _wifiService;
@@ -21,6 +29,7 @@ public partial class MainWindow : Window
     private readonly IIconCacheService _iconCacheService;
     private readonly IAppLauncherService _appLauncherService;
     private readonly BackgroundAppsService _backgroundAppsService;
+    private readonly IWindowManagerService _windowManagerService;
     private WifiFlyoutWindow? _wifiFlyout;
     private VolumeFlyoutWindow? _volumeFlyout;
     private NotificationsFlyoutWindow? _notificationsFlyout;
@@ -28,6 +37,9 @@ public partial class MainWindow : Window
     private BackgroundAppsFlyoutWindow? _backgroundAppsFlyout;
     private DispatcherTimer? _singleClickTimer;
     private TaskbarAppItem? _pendingClickItem;
+    private HwndSource? _hwndSource;
+    private bool _isManuallyHidden;
+    private bool _isHiddenForFullscreen;
 
     public MainWindow(
         MainTaskbarViewModel viewModel,
@@ -36,7 +48,8 @@ public partial class MainWindow : Window
         ISettingsService settingsService,
         IIconCacheService iconCacheService,
         IAppLauncherService appLauncherService,
-        BackgroundAppsService backgroundAppsService)
+        BackgroundAppsService backgroundAppsService,
+        IWindowManagerService windowManagerService)
     {
         InitializeComponent();
         DataContext = viewModel;
@@ -46,6 +59,7 @@ public partial class MainWindow : Window
         _iconCacheService = iconCacheService;
         _appLauncherService = appLauncherService;
         _backgroundAppsService = backgroundAppsService;
+        _windowManagerService = windowManagerService;
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -54,8 +68,116 @@ public partial class MainWindow : Window
         {
             Dispatcher.BeginInvoke(PositionOnPrimaryMonitor);
         };
+        _windowManagerService.WindowsChanged += (_, _) =>
+        {
+            Dispatcher.BeginInvoke(UpdateFullscreenVisibility);
+        };
+        RegisterToggleHotkey();
         PositionOnPrimaryMonitor();
+        UpdateFullscreenVisibility();
     }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        UnregisterToggleHotkey();
+        base.OnClosed(e);
+    }
+
+    private void RegisterToggleHotkey()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        _hwndSource = HwndSource.FromHwnd(handle);
+        _hwndSource?.AddHook(WndProc);
+        RegisterHotKey(handle, HOTKEY_ID_TOGGLE_DOCK, MOD_CONTROL | MOD_ALT, VK_H);
+    }
+
+    private void UnregisterToggleHotkey()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        if (handle != IntPtr.Zero)
+        {
+            UnregisterHotKey(handle, HOTKEY_ID_TOGGLE_DOCK);
+        }
+
+        if (_hwndSource is not null)
+        {
+            _hwndSource.RemoveHook(WndProc);
+            _hwndSource = null;
+        }
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_HOTKEY && wParam.ToInt32() == HOTKEY_ID_TOGGLE_DOCK)
+        {
+            ToggleDockVisibility();
+            handled = true;
+        }
+
+        return IntPtr.Zero;
+    }
+
+    private void ToggleDockVisibility()
+    {
+        if (Visibility == Visibility.Visible)
+        {
+            _isManuallyHidden = true;
+            _isHiddenForFullscreen = false;
+            CloseAllFlyouts();
+            Visibility = Visibility.Hidden;
+        }
+        else
+        {
+            _isManuallyHidden = false;
+            _isHiddenForFullscreen = false;
+            Topmost = true;
+            Visibility = Visibility.Visible;
+            PositionOnPrimaryMonitor();
+        }
+    }
+
+    private void HideSolixTaskbar_Click(object sender, RoutedEventArgs e)
+    {
+        _isManuallyHidden = true;
+        _isHiddenForFullscreen = false;
+        CloseAllFlyouts();
+        Visibility = Visibility.Hidden;
+    }
+
+    private void UpdateFullscreenVisibility()
+    {
+        if (_isManuallyHidden)
+        {
+            return;
+        }
+
+        var isFullscreen = _windowManagerService.IsForegroundWindowFullscreen();
+        if (isFullscreen && !_isHiddenForFullscreen)
+        {
+            _isHiddenForFullscreen = true;
+            CloseAllFlyouts();
+            Topmost = false;
+            Visibility = Visibility.Hidden;
+        }
+        else if (!isFullscreen && _isHiddenForFullscreen)
+        {
+            _isHiddenForFullscreen = false;
+            Topmost = true;
+            Visibility = Visibility.Visible;
+            PositionOnPrimaryMonitor();
+        }
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
     {

@@ -10,7 +10,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows)](https://github.com/tharindu-thilakarathne-01/Solix-Task-Bar)
 [![Framework](https://img.shields.io/badge/.NET-10%20LTS%20(WPF)-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![Version](https://img.shields.io/badge/Release-v0.1.0-22C55E?style=flat-square)](https://github.com/tharindu-thilakarathne-01/Solix-Task-Bar/releases)
+[![Version](https://img.shields.io/badge/Release-v0.2.0-22C55E?style=flat-square)](https://github.com/tharindu-thilakarathne-01/Solix-Task-Bar/releases)
 
 ---
 
@@ -50,8 +50,8 @@ Choose either installer from the **GitHub Releases** page:
 
 | Installer | Size | Requirements |
 |---|---|---|
-| **`SolixTaskbar-Setup-0.1.0-x64.exe`** *(Recommended)* | ~44.8 MB | **Standalone** — `.NET 10` runtime included. Works on any Windows 10/11 x64 PC out of the box. |
-| **`SolixTaskbar-Setup-0.1.0-x64-Lite.exe`** | ~2.5 MB | **Lite** — requires `.NET 10 Desktop Runtime (x64)` installed separately. |
+| **`SolixTaskbar-Setup-0.2.0-x64.exe`** *(Recommended)* | ~44.8 MB | **Standalone** — `.NET 10` runtime included. Works on any Windows 10/11 x64 PC out of the box. |
+| **`SolixTaskbar-Setup-0.2.0-x64-Lite.exe`** | ~2.5 MB | **Lite** — requires `.NET 10 Desktop Runtime (x64)` installed separately. |
 
 - **No admin rights required** (installs to `%LocalAppData%\Programs\Solix Taskbar`).
 - **Clean Uninstaller included** via **Start Menu → Uninstall Solix Taskbar** or **Windows Apps & Features**. Automatically stops any running instance, restores the native Windows taskbar on all monitors, and optionally removes saved settings/logs.

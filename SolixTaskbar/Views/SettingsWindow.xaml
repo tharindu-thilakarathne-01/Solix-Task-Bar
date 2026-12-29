@@ -317,9 +317,154 @@
 
                                 <!-- APPEARANCE PAGE -->
                                 <StackPanel Visibility="{Binding IsAppearancePage, Converter={StaticResource BoolToVis}}">
+                                    <!-- Themes Selector Card -->
                                     <Border Style="{StaticResource SolixCardBorder}">
                                         <StackPanel>
-                                            <TextBlock Text="Taskbar Dimensions &amp; Feel" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,14" />
+                                            <TextBlock Text="Dock Theme" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                            <WrapPanel>
+                                                <Button Content="Dark" Style="{StaticResource SolixSecondaryButton}" Margin="0,0,8,6"
+                                                        Command="{Binding SelectThemeCommand}" CommandParameter="Dark" />
+                                                <Button Content="Full Glass" Style="{StaticResource SolixPrimaryButton}" Margin="0,0,8,6" Padding="14,6"
+                                                        Command="{Binding SelectThemeCommand}" CommandParameter="FullGlass" />
+                                                <Button Content="Light" Style="{StaticResource SolixSecondaryButton}" Margin="0,0,8,6"
+                                                        Command="{Binding SelectThemeCommand}" CommandParameter="Light" />
+                                                <Button Content="Midnight" Style="{StaticResource SolixSecondaryButton}" Margin="0,0,8,6"
+                                                        Command="{Binding SelectThemeCommand}" CommandParameter="Midnight" />
+                                                <Button Content="Ocean" Style="{StaticResource SolixSecondaryButton}" Margin="0,0,8,6"
+                                                        Command="{Binding SelectThemeCommand}" CommandParameter="Ocean" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Custom Dock Bar Color Card -->
+                                    <Border Style="{StaticResource SolixCardBorder}">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,10">
+                                                <Button DockPanel.Dock="Right" Content="Remove Color"
+                                                        Style="{StaticResource SolixSecondaryButton}" Padding="10,4" FontSize="11.5"
+                                                        Command="{Binding ClearDockColorCommand}" />
+                                                <TextBlock Text="Dock Bar Color" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <WrapPanel Margin="0,0,0,10">
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF111622" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Slate Navy" Command="{Binding SetDockColorCommand}" CommandParameter="#111622" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF0B192C" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Deep Blue" Command="{Binding SetDockColorCommand}" CommandParameter="#0B192C" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF1E1B4B" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Indigo" Command="{Binding SetDockColorCommand}" CommandParameter="#1E1B4B" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF064E3B" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Emerald" Command="{Binding SetDockColorCommand}" CommandParameter="#064E3B" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF3B0764" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Purple" Command="{Binding SetDockColorCommand}" CommandParameter="#3B0764" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF450A0A" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Crimson" Command="{Binding SetDockColorCommand}" CommandParameter="#450A0A" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFFFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Glass White" Command="{Binding SetDockColorCommand}" CommandParameter="#FFFFFF" />
+                                            </WrapPanel>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Apply" Style="{StaticResource SolixSecondaryButton}" Padding="12,5" Margin="8,0,0,0"
+                                                        Command="{Binding SetDockColorCommand}" CommandParameter="{Binding Settings.Appearance.CustomDockColorHex}" />
+                                                <TextBox Text="{Binding Settings.Appearance.CustomDockColorHex, UpdateSourceTrigger=PropertyChanged}"
+                                                         Background="#FF1B202E" Foreground="{StaticResource SolixTextPrimaryBrush}"
+                                                         BorderBrush="{StaticResource SolixBorderBrush}" BorderThickness="1"
+                                                         Padding="8,5" FontSize="12.5" ToolTip="Enter custom hex color, e.g. #1A2332" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- App Icon Frames Card (Hide / Show + Color) -->
+                                    <Border Style="{StaticResource SolixCardBorder}">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,10">
+                                                <Button DockPanel.Dock="Right" Content="Remove Color"
+                                                        Style="{StaticResource SolixSecondaryButton}" Padding="10,4" FontSize="11.5"
+                                                        Command="{Binding ClearIconFrameColorCommand}" />
+                                                <TextBlock Text="App Icon Frames" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <CheckBox Content="Show frame box around taskbar app icons"
+                                                      IsChecked="{Binding Settings.Appearance.ShowIconFrame}"
+                                                      Foreground="{StaticResource SolixTextPrimaryBrush}" Margin="0,0,0,10" />
+                                            <WrapPanel Margin="0,0,0,10">
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF3B82F6" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Blue" Command="{Binding SetIconFrameColorCommand}" CommandParameter="#3B82F6" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF0EA5E9" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Cyan" Command="{Binding SetIconFrameColorCommand}" CommandParameter="#0EA5E9" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF8B5CF6" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Violet" Command="{Binding SetIconFrameColorCommand}" CommandParameter="#8B5CF6" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF10B981" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Green" Command="{Binding SetIconFrameColorCommand}" CommandParameter="#10B981" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFF97316" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Orange" Command="{Binding SetIconFrameColorCommand}" CommandParameter="#F97316" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFEF4444" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Red" Command="{Binding SetIconFrameColorCommand}" CommandParameter="#EF4444" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFFFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="White Glass" Command="{Binding SetIconFrameColorCommand}" CommandParameter="#FFFFFF" />
+                                            </WrapPanel>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Apply" Style="{StaticResource SolixSecondaryButton}" Padding="12,5" Margin="8,0,0,0"
+                                                        Command="{Binding SetIconFrameColorCommand}" CommandParameter="{Binding Settings.Appearance.CustomIconFrameColorHex}" />
+                                                <TextBox Text="{Binding Settings.Appearance.CustomIconFrameColorHex, UpdateSourceTrigger=PropertyChanged}"
+                                                         Background="#FF1B202E" Foreground="{StaticResource SolixTextPrimaryBrush}"
+                                                         BorderBrush="{StaticResource SolixBorderBrush}" BorderThickness="1"
+                                                         Padding="8,5" FontSize="12.5" ToolTip="Enter custom frame hex color, e.g. #3B82F6" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Running Indicator Pills Card -->
+                                    <Border Style="{StaticResource SolixCardBorder}">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,10">
+                                                <Button DockPanel.Dock="Right" Content="Remove Color"
+                                                        Style="{StaticResource SolixSecondaryButton}" Padding="10,4" FontSize="11.5"
+                                                        Command="{Binding ClearRunningIndicatorColorCommand}" />
+                                                <TextBlock Text="Running Indicator Pills" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <CheckBox Content="Show running indicator bar under open apps"
+                                                      IsChecked="{Binding Settings.Appearance.ShowRunningIndicator}"
+                                                      Foreground="{StaticResource SolixTextPrimaryBrush}" Margin="0,0,0,10" />
+                                            <WrapPanel Margin="0,0,0,10">
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF2F7CF6" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Blue" Command="{Binding SetRunningIndicatorColorCommand}" CommandParameter="#2F7CF6" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF0EA5E9" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Cyan" Command="{Binding SetRunningIndicatorColorCommand}" CommandParameter="#0EA5E9" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF22C55E" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Green" Command="{Binding SetRunningIndicatorColorCommand}" CommandParameter="#22C55E" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF8B5CF6" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Violet" Command="{Binding SetRunningIndicatorColorCommand}" CommandParameter="#8B5CF6" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFF59E0B" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Amber" Command="{Binding SetRunningIndicatorColorCommand}" CommandParameter="#F59E0B" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFEF4444" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Red" Command="{Binding SetRunningIndicatorColorCommand}" CommandParameter="#EF4444" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFFFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="White" Command="{Binding SetRunningIndicatorColorCommand}" CommandParameter="#FFFFFF" />
+                                            </WrapPanel>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Apply" Style="{StaticResource SolixSecondaryButton}" Padding="12,5" Margin="8,0,0,0"
+                                                        Command="{Binding SetRunningIndicatorColorCommand}" CommandParameter="{Binding Settings.Appearance.CustomRunningIndicatorColorHex}" />
+                                                <TextBox Text="{Binding Settings.Appearance.CustomRunningIndicatorColorHex, UpdateSourceTrigger=PropertyChanged}"
+                                                         Background="#FF1B202E" Foreground="{StaticResource SolixTextPrimaryBrush}"
+                                                         BorderBrush="{StaticResource SolixBorderBrush}" BorderThickness="1"
+                                                         Padding="8,5" FontSize="12.5" ToolTip="Enter custom indicator hex color, e.g. #22C55E" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Start Button Card -->
+                                    <Border Style="{StaticResource SolixCardBorder}">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,10">
+                                                <Button DockPanel.Dock="Right" Content="Remove Color"
+                                                        Style="{StaticResource SolixSecondaryButton}" Padding="10,4" FontSize="11.5"
+                                                        Command="{Binding ClearStartButtonColorCommand}" />
+                                                <TextBlock Text="Start Button Style" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <CheckBox Content="Show frame box around Start button"
+                                                      IsChecked="{Binding Settings.Appearance.ShowStartButtonFrame}"
+                                                      Foreground="{StaticResource SolixTextPrimaryBrush}" Margin="0,0,0,10" />
+                                            <WrapPanel Margin="0,0,0,10">
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF60A5FA" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Solix Blue" Command="{Binding SetStartButtonColorCommand}" CommandParameter="#60A5FA" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF0EA5E9" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Cyan" Command="{Binding SetStartButtonColorCommand}" CommandParameter="#0EA5E9" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF8B5CF6" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Violet" Command="{Binding SetStartButtonColorCommand}" CommandParameter="#8B5CF6" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FF22C55E" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Green" Command="{Binding SetStartButtonColorCommand}" CommandParameter="#22C55E" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFF97316" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Orange" Command="{Binding SetStartButtonColorCommand}" CommandParameter="#F97316" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFEF4444" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="Red" Command="{Binding SetStartButtonColorCommand}" CommandParameter="#EF4444" />
+                                                <Button Width="28" Height="28" Margin="0,0,8,4" Background="#FFFFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" ToolTip="White" Command="{Binding SetStartButtonColorCommand}" CommandParameter="#FFFFFF" />
+                                            </WrapPanel>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Apply" Style="{StaticResource SolixSecondaryButton}" Padding="12,5" Margin="8,0,0,0"
+                                                        Command="{Binding SetStartButtonColorCommand}" CommandParameter="{Binding Settings.Appearance.CustomStartButtonColorHex}" />
+                                                <TextBox Text="{Binding Settings.Appearance.CustomStartButtonColorHex, UpdateSourceTrigger=PropertyChanged}"
+                                                         Background="#FF1B202E" Foreground="{StaticResource SolixTextPrimaryBrush}"
+                                                         BorderBrush="{StaticResource SolixBorderBrush}" BorderThickness="1"
+                                                         Padding="8,5" FontSize="12.5" ToolTip="Enter custom Start button hex color, e.g. #FFFFFF" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Dimensions & Opacity Card -->
+                                    <Border Style="{StaticResource SolixCardBorder}">
+                                        <StackPanel>
+                                            <TextBlock Text="Taskbar Dimensions &amp; Opacity" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,14" />
 
                                             <DockPanel Margin="0,8">
                                                 <TextBlock Text="Taskbar Height (px)" Width="180" Foreground="{StaticResource SolixTextSecondaryBrush}" VerticalAlignment="Center" />
@@ -353,7 +498,7 @@
                                                 <TextBlock DockPanel.Dock="Right" Width="54" TextAlignment="Right"
                                                            Text="{Binding Settings.Appearance.Transparency, StringFormat={}{0:P0}}"
                                                            Foreground="{StaticResource SolixTextPrimaryBrush}" VerticalAlignment="Center" />
-                                                <Slider Minimum="0.35" Maximum="1.0" TickFrequency="0.01"
+                                                <Slider Minimum="0.08" Maximum="1.0" TickFrequency="0.01"
                                                         Value="{Binding Settings.Appearance.Transparency, Mode=TwoWay}" VerticalAlignment="Center" />
                                             </DockPanel>
 
@@ -433,6 +578,10 @@
                                             <CheckBox Content="Hide original Windows 10 taskbar (auto-restores when Solix exits)"
                                                       IsChecked="{Binding Settings.General.HideWindowsTaskbar}"
                                                       Foreground="{StaticResource SolixTextPrimaryBrush}" Margin="0,4" />
+                                            <TextBlock Text="Shortcut: Press Ctrl + Alt + H anywhere to quickly hide or show Solix Taskbar."
+                                                       FontSize="11.5"
+                                                       Foreground="{StaticResource SolixTextSecondaryBrush}"
+                                                       Margin="0,10,0,0" />
                                             <Button Content="Save General Settings" Style="{StaticResource SolixPrimaryButton}"
                                                     HorizontalAlignment="Right" Margin="0,12,0,0"
                                                     Command="{Binding SaveSettingsCommand}" />

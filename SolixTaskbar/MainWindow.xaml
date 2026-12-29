@@ -52,7 +52,7 @@
                 Padding="{Binding DockPadding}"
                 CornerRadius="{Binding DockCornerRadius}"
                 Background="{Binding DockBackgroundBrush}"
-                BorderBrush="{StaticResource SolixBorderBrush}"
+                BorderBrush="{Binding DockBorderBrush}"
                 BorderThickness="1"
                 VerticalAlignment="Bottom">
             <Border.ContextMenu>
@@ -67,6 +67,8 @@
                     <MenuItem Header="Windows Taskbar Settings" Style="{StaticResource SolixMenuItem}"
                               Command="{Binding PlacementTarget.DataContext.OpenWindowsTaskbarSettingsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                     <Separator Style="{StaticResource SolixMenuSeparator}" />
+                    <MenuItem Header="Hide Solix Taskbar (Ctrl+Alt+H)" Style="{StaticResource SolixMenuItem}"
+                              Click="HideSolixTaskbar_Click" />
                     <MenuItem Header="{Binding PlacementTarget.DataContext.ToggleHideTaskbarMenuText, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                               Style="{StaticResource SolixMenuItem}"
                               Command="{Binding PlacementTarget.DataContext.ToggleHideWindowsTaskbarCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
@@ -88,7 +90,10 @@
                         Margin="0,0,8,0">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="dockBtn" Width="40" Height="40" CornerRadius="10" Background="#FF1C2438" BorderBrush="#334B82F6" BorderThickness="1">
+                            <Border x:Name="dockBtn" Width="40" Height="40" CornerRadius="10"
+                                    Background="{Binding DataContext.StartButtonFrameBackgroundBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    BorderBrush="{Binding DataContext.StartButtonFrameBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    BorderThickness="{Binding DataContext.StartButtonFrameBorderThickness, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <!-- Crisp 4-pane modern Start logo -->
                                 <Grid Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Grid.RowDefinitions>
@@ -101,15 +106,15 @@
                                         <ColumnDefinition Width="2.2" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Row="0" Grid.Column="0" CornerRadius="1.5,0,0,0" Background="#FF60A5FA" />
-                                    <Border Grid.Row="0" Grid.Column="2" CornerRadius="0,1.5,0,0" Background="#FF3B82F6" />
-                                    <Border Grid.Row="2" Grid.Column="0" CornerRadius="0,0,0,1.5" Background="#FF3B82F6" />
-                                    <Border Grid.Row="2" Grid.Column="2" CornerRadius="0,0,1.5,0" Background="#FF2563EB" />
+                                    <Border Grid.Row="0" Grid.Column="0" CornerRadius="1.5,0,0,0" Background="{Binding DataContext.StartButtonLogoBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Border Grid.Row="0" Grid.Column="2" CornerRadius="0,1.5,0,0" Background="{Binding DataContext.StartButtonLogoBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Border Grid.Row="2" Grid.Column="0" CornerRadius="0,0,0,1.5" Background="{Binding DataContext.StartButtonLogoBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Border Grid.Row="2" Grid.Column="2" CornerRadius="0,0,1.5,0" Background="{Binding DataContext.StartButtonLogoBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
                                 </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="dockBtn" Property="Background" Value="#FF263559" />
+                                    <Setter TargetName="dockBtn" Property="Background" Value="#332F7CF6" />
                                     <Setter TargetName="dockBtn" Property="BorderBrush" Value="#8860A5FA" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
@@ -175,9 +180,9 @@
                                                     Width="{Binding DataContext.DockItemSize, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     Height="{Binding DataContext.DockItemSize, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     CornerRadius="10"
-                                                    Background="#22FFFFFF"
-                                                    BorderBrush="#22FFFFFF"
-                                                    BorderThickness="1">
+                                                    Background="{Binding DataContext.IconFrameBackgroundBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    BorderBrush="{Binding DataContext.IconFrameBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    BorderThickness="{Binding DataContext.IconFrameBorderThickness, RelativeSource={RelativeSource AncestorType=Window}}">
                                                 <Grid>
                                                     <Image Source="{Binding IconSource}"
                                                            Width="{Binding DataContext.DockIconImageSize, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -210,7 +215,7 @@
                                             <Border x:Name="runningPill"
                                                     Width="14" Height="3"
                                                     CornerRadius="1.5"
-                                                    Background="{StaticResource SolixAccentBrush}"
+                                                    Background="{Binding DataContext.RunningIndicatorBrush, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     HorizontalAlignment="Center"
                                                     VerticalAlignment="Bottom"
                                                     Margin="0,0,0,-5"
@@ -219,10 +224,13 @@
                                         <ControlTemplate.Triggers>
                                             <!-- Subtle lifted & highlighted look when app is currently open -->
                                             <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                                                <Setter TargetName="itemBg" Property="Background" Value="#303B82F6" />
-                                                <Setter TargetName="itemBg" Property="BorderBrush" Value="#6660A5FA" />
+                                                <Setter TargetName="itemBg" Property="Background" Value="{Binding DataContext.IconFrameRunningBackgroundBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                <Setter TargetName="itemBg" Property="BorderBrush" Value="{Binding DataContext.IconFrameRunningBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
                                                 <Setter TargetName="itemBg" Property="Margin" Value="0,-4,0,4" />
                                                 <Setter TargetName="runningPill" Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding DataContext.ShowRunningIndicator, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                <Setter TargetName="runningPill" Property="Visibility" Value="Collapsed" />
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="itemBg" Property="Background" Value="#3A4B82F6" />
@@ -286,9 +294,9 @@
                                                     Width="{Binding DataContext.DockItemSize, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     Height="{Binding DataContext.DockItemSize, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     CornerRadius="10"
-                                                    Background="#303B82F6"
-                                                    BorderBrush="#6660A5FA"
-                                                    BorderThickness="1"
+                                                    Background="{Binding DataContext.IconFrameRunningBackgroundBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    BorderBrush="{Binding DataContext.IconFrameRunningBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    BorderThickness="{Binding DataContext.IconFrameBorderThickness, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     Margin="0,-4,0,4">
                                                 <Image Source="{Binding IconSource}"
                                                        Width="{Binding DataContext.DockIconImageSize, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -299,10 +307,11 @@
                                             </Border>
                                             <Border Width="14" Height="3"
                                                     CornerRadius="1.5"
-                                                    Background="{StaticResource SolixAccentBrush}"
+                                                    Background="{Binding DataContext.RunningIndicatorBrush, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     HorizontalAlignment="Center"
                                                     VerticalAlignment="Bottom"
-                                                    Margin="0,0,0,-5" />
+                                                    Margin="0,0,0,-5"
+                                                    Visibility="{Binding DataContext.ShowRunningIndicator, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
                                         </Grid>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
@@ -326,7 +335,7 @@
                             ToolTip="Background Apps"
                             Click="BackgroundAppsButton_Click">
                         <Path Data="M4,11 L9,6 L14,11"
-                              Stroke="#FFD8E0EE" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stroke="{Binding DockIconStrokeBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               StrokeLineJoin="Round" Fill="Transparent" Width="12" Height="12" Stretch="Uniform" />
                     </Button>
                     <!-- Wi-Fi / Network Button (Left-click: Solix Wi-Fi Flyout, Right-click: Network settings) -->
@@ -337,12 +346,12 @@
                         <Grid Width="15" Height="15">
                             <!-- Wi-Fi icon -->
                             <Path Data="M1,6 C4.5,2.5 11.5,2.5 15,6 M3.5,8.5 C5.8,6.2 10.2,6.2 12.5,8.5 M6,11 C7,10 9,10 10,11 M8,13.5 A0.8,0.8 0 1,1 8,13.51"
-                                  Stroke="#FFD8E0EE" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Stroke="{Binding DockIconStrokeBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                   Fill="Transparent" Stretch="Uniform"
                                   Visibility="{Binding IsWifiConnected, Converter={StaticResource BoolToVis}}" />
                             <!-- Ethernet icon -->
                             <Path Data="M2,4 L14,4 L14,11 L11,11 L11,13 L5,13 L5,11 L2,11 Z M5,7 L5,9 M8,7 L8,9 M11,7 L11,9"
-                                  Stroke="#FFD8E0EE" StrokeThickness="1.4" Fill="Transparent" Stretch="Uniform"
+                                  Stroke="{Binding DockIconStrokeBrush}" StrokeThickness="1.4" Fill="Transparent" Stretch="Uniform"
                                   Visibility="{Binding IsEthernetConnected, Converter={StaticResource BoolToVis}}" />
                             <!-- Disconnected icon -->
                             <Path Data="M2,2 L14,14 M3.5,8.5 C5.8,6.2 10.2,6.2 12.5,8.5 M8,13.5 A0.8,0.8 0 1,1 8,13.51"
@@ -359,7 +368,7 @@
                         <Grid Width="15" Height="15">
                             <!-- Unmuted icon -->
                             <Path Data="M2,6 L5,6 L9,2.5 L9,13.5 L5,10 L2,10 Z M11.5,5.5 C12.8,6.8 12.8,9.2 11.5,10.5 M13.5,3.5 C15.8,5.8 15.8,10.2 13.5,12.5"
-                                  Stroke="#FFD8E0EE" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                                  Stroke="{Binding DockIconStrokeBrush}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round"
                                   Fill="Transparent" Stretch="Uniform">
                                 <Path.Style>
                                     <Style TargetType="Path">
@@ -385,7 +394,7 @@
                             ToolTip="Notifications &amp; Action Center"
                             Click="NotificationsButton_Click">
                         <Path Data="M8,2 C5.2,2 3.5,4 3.5,6.8 L3.5,10 L2,12 L14,12 L12.5,10 L12.5,6.8 C12.5,4 10.8,2 8,2 Z M6.5,12.5 C6.5,13.6 7.2,14.2 8,14.2 C8.8,14.2 9.5,13.6 9.5,12.5"
-                              Stroke="#FFD8E0EE" StrokeThickness="1.4" StrokeLineJoin="Round" Fill="Transparent"
+                              Stroke="{Binding DockIconStrokeBrush}" StrokeThickness="1.4" StrokeLineJoin="Round" Fill="Transparent"
                               Width="14" Height="14" Stretch="Uniform" />
                     </Button>
 
@@ -393,16 +402,16 @@
                     <Border Background="#1AFFFFFF" CornerRadius="6" Padding="6,2" Margin="4,0,0,0"
                             Visibility="{Binding HasBattery, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{Binding BatteryText}" FontSize="10.5" FontWeight="SemiBold"
-                                   Foreground="#FFD8E0EE" VerticalAlignment="Center" />
+                                   Foreground="{Binding DockTextPrimaryBrush}" VerticalAlignment="Center" />
                     </Border>
                 </StackPanel>
 
                 <!-- Clock & Date -->
                 <StackPanel VerticalAlignment="Center" Margin="2,0,4,0">
                     <TextBlock Text="{Binding TimeText}" FontSize="13.5" FontWeight="SemiBold"
-                               Foreground="{StaticResource SolixTextPrimaryBrush}" HorizontalAlignment="Right" />
+                               Foreground="{Binding DockTextPrimaryBrush}" HorizontalAlignment="Right" />
                     <TextBlock Text="{Binding DateText}" FontSize="10.5"
-                               Foreground="{StaticResource SolixTextSecondaryBrush}" HorizontalAlignment="Right" />
+                               Foreground="{Binding DockTextSecondaryBrush}" HorizontalAlignment="Right" />
                 </StackPanel>
             </StackPanel>
         </Border>
