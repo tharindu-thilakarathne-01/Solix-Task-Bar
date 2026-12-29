@@ -59,7 +59,7 @@ public sealed class UpdateService : IDisposable
             var root = doc.RootElement;
 
             var tag = root.TryGetProperty("tag_name", out var tagProp)
-                ? tagProp.GetString()?.TrimStart('v', 'V') ?? AppConstants.AppVersion
+                ? tagProp.GetString()?.Trim().Trim('v', 'V') ?? AppConstants.AppVersion
                 : AppConstants.AppVersion;
 
             var htmlUrl = root.TryGetProperty("html_url", out var urlProp)
